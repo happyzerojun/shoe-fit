@@ -4,7 +4,7 @@ const MAX_SIDE = 1600;
 const STEPS = [
   ['paper', '종이 모서리 1'], ['paper', '종이 모서리 2 (옆 모서리로 한 바퀴 돌며)'],
   ['paper', '종이 모서리 3'], ['paper', '종이 모서리 4'],
-  ['heel', '뒤꿈치 가장 끝'], ['toe', '가장 긴 발가락 끝'],
+  ['heel', '뒤꿈치가 벽에 닿은 곳(종이 모서리 선 위)'], ['toe', '가장 긴 발가락 끝'],
   ['ballInner', '엄지 쪽 볼 가장 튀어나온 곳'], ['ballOuter', '새끼 쪽 볼 가장 튀어나온 곳'],
 ];
 const COLORS = { paper: '#0a7cff', heel: '#ff9500', toe: '#ff3b30', ballInner: '#34c759', ballOuter: '#34c759' };

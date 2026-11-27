@@ -12,9 +12,13 @@ class FootMeasurerTest {
 
     final FootMeasurer measurer = new FootMeasurer();
 
-    /** mm 평면 → 사진 픽셀. 비스듬히 위에서 찍은 것처럼 원근을 준 변환(역방향 검증용). */
+    /** mm 평면 → 사진 픽셀. 거의 바로 위에서(약 5° 기울여) 찍은 것처럼 원근을 준 변환(역방향 검증용). */
     static ImagePoint photo(double xMm, double yMm) {
-        double w = 0.0009 * yMm + 1;               // 먼 쪽(y 큰 쪽)이 작게 보인다
+        return photo(xMm, yMm, 0.0002);
+    }
+
+    static ImagePoint photo(double xMm, double yMm, double perspective) {
+        double w = perspective * yMm + 1;          // 먼 쪽(y 큰 쪽)이 작게 보인다
         double u = (11 * xMm + 2 * yMm + 300) / w;
         double v = (1.5 * xMm + 9 * yMm + 200) / w;
         return new ImagePoint(u, v);
@@ -53,6 +57,15 @@ class FootMeasurerTest {
                 ok.heel(), ok.toe(), ok.ballInner(), ok.ballOuter());
         assertThatThrownBy(() -> measurer.measure(twisted))
                 .isInstanceOf(BusinessException.class).hasMessageContaining("순서");
+    }
+
+    @Test
+    void 비스듬히_찍은_사진은_다시_찍게_한다() {
+        FootPoints ok = footOnPaper(260, 100, 0);
+        List<ImagePoint> tilted = List.of(photo(0, 0, 0.0009), photo(210, 0, 0.0009), photo(210, 297, 0.0009), photo(0, 297, 0.0009));
+        assertThatThrownBy(() -> measurer.measure(new FootPoints(tilted, ok.heel(), ok.toe(), ok.ballInner(), ok.ballOuter())))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("TOO_TILTED");
     }
 
     @Test

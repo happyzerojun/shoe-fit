@@ -20,6 +20,7 @@ public class FootMeasurer {
     public FootSize measure(FootPoints p) {
         double[][] corners = toArray(p.paperCorners());
         checkConvex(corners);
+        checkStraightDown(corners);
 
         Homography h = Homography.fromFourPoints(corners, PORTRAIT);
         double[] heel = map(h, p.heel());
@@ -55,6 +56,30 @@ public class FootMeasurer {
             if (sign == 0) sign = s;
             else if (s != sign) throw invalidCorners();
         }
+    }
+
+    /**
+     * 비스듬히 찍으면 바닥보다 높은 곳(발끝 8mm, 볼 18mm 안팎)이 시차 때문에 멀리 밀려 보여 발이 커진다.
+     * 3D 카메라 시뮬레이션: 45cm 높이에서 30° 기울이면 길이 +7mm(한 치수 이상). 종이 마주보는 변의
+     * 화면상 길이 비율로 기울기를 추정해, 약 8° 넘게 기울면 다시 찍게 한다.
+     */
+    static final double MAX_EDGE_RATIO = 1.12;
+
+    private static void checkStraightDown(double[][] c) {
+        double r1 = ratio(len(c[0], c[1]), len(c[2], c[3]));
+        double r2 = ratio(len(c[1], c[2]), len(c[3], c[0]));
+        if (Math.max(r1, r2) > MAX_EDGE_RATIO) {
+            throw new BusinessException("TOO_TILTED",
+                    "사진이 비스듬해요. 휴대폰을 종이 바로 위에서 바닥과 나란하게 들고 다시 찍어 주세요.");
+        }
+    }
+
+    private static double len(double[] a, double[] b) {
+        return Math.hypot(a[0] - b[0], a[1] - b[1]);
+    }
+
+    private static double ratio(double a, double b) {
+        return Math.max(a, b) / Math.min(a, b);
     }
 
     private static BusinessException invalidCorners() {
