@@ -10,7 +10,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class FootMeasurerTest {
 
-    final FootMeasurer measurer = new FootMeasurer();
+    // 보정값 0: 순수 기하 계산이 맞는지만 본다.
+    final FootMeasurer measurer = new FootMeasurer(0, 0);
 
     /** mm 평면 → 사진 픽셀. 거의 바로 위에서(약 5° 기울여) 찍은 것처럼 원근을 준 변환(역방향 검증용). */
     static ImagePoint photo(double xMm, double yMm) {
@@ -57,6 +58,14 @@ class FootMeasurerTest {
                 ok.heel(), ok.toe(), ok.ballInner(), ok.ballOuter());
         assertThatThrownBy(() -> measurer.measure(twisted))
                 .isInstanceOf(BusinessException.class).hasMessageContaining("순서");
+    }
+
+    @Test
+    void 시차_보정값만큼_줄여서_돌려준다() {
+        FootSize raw = measurer.measure(footOnPaper(265, 102, 0));
+        FootSize corrected = new FootMeasurer(-2.0, -3.5).measure(footOnPaper(265, 102, 0));
+        assertThat(corrected.lengthMm()).isCloseTo(raw.lengthMm() - 2.0, org.assertj.core.data.Offset.offset(0.11));
+        assertThat(corrected.ballWidthMm()).isCloseTo(raw.ballWidthMm() - 3.5, org.assertj.core.data.Offset.offset(0.11));
     }
 
     @Test

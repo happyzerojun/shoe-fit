@@ -1,6 +1,7 @@
 package com.shoefit.measurement;
 
 import com.shoefit.common.BusinessException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -17,6 +18,20 @@ public class FootMeasurer {
     private static final double[][] PORTRAIT = {{0, 0}, {210, 0}, {210, 297}, {0, 297}};
     private static final double[][] LANDSCAPE = {{0, 0}, {297, 0}, {297, 210}, {0, 210}};
 
+    /**
+     * 시차 보정값(mm). 발끝·볼이 바닥보다 떠 있어 바로 위에서 찍어도 조금 크게 재진다.
+     * 지금 값은 3D 카메라 시뮬레이션 추정치(길이 약 +2, 너비 약 +3.5)라서 임시다.
+     * 실사용자 착화 후기(fit_feedback: 작다/맞다/크다)가 쌓이면 그 평균으로 다시 맞춘다.
+     */
+    private final double lengthCorrectionMm;
+    private final double widthCorrectionMm;
+
+    public FootMeasurer(@Value("${shoefit.measure.length-correction-mm:-2.0}") double lengthCorrectionMm,
+                        @Value("${shoefit.measure.width-correction-mm:-3.5}") double widthCorrectionMm) {
+        this.lengthCorrectionMm = lengthCorrectionMm;
+        this.widthCorrectionMm = widthCorrectionMm;
+    }
+
     public FootSize measure(FootPoints p) {
         double[][] corners = toArray(p.paperCorners());
         checkConvex(corners);
@@ -30,8 +45,8 @@ public class FootMeasurer {
             heel = map(h, p.heel());
             toe = map(h, p.toe());
         }
-        double length = round1(dist(heel, toe));
-        double width = round1(dist(map(h, p.ballInner()), map(h, p.ballOuter())));
+        double length = round1(dist(heel, toe) + lengthCorrectionMm);
+        double width = round1(dist(map(h, p.ballInner()), map(h, p.ballOuter())) + widthCorrectionMm);
 
         if (length < 180 || length > 330) {
             throw new BusinessException("LENGTH_OUT_OF_RANGE",
