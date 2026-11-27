@@ -9,6 +9,10 @@ spring:
       hibernate.jdbc.time_zone: Asia/Seoul
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
   security:
     oauth2:
       client:
@@ -27,6 +31,11 @@ spring:
             token-uri: https://kauth.kakao.com/oauth/token
             user-info-uri: https://kapi.kakao.com/v2/user/me
             user-name-attribute: id
+
+shoefit:
+  photo:
+    # 로컬은 프로젝트 아래 data/photos. 운영(R2)으로 바꿀 때 PhotoStorage 구현만 교체.
+    dir: ${PHOTO_DIR:./data/photos}
 
 ---
 # 로컬 기본값: H2 를 MySQL 모드로 띄운다. 운영은 prod 프로필 + 환경 변수.

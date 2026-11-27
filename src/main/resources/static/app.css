@@ -1,0 +1,22 @@
+:root { --fg:#1d1d1f; --muted:#6e6e73; --bg:#fafafa; --card:#fff; --line:#e5e5ea; --accent:#0a7cff; --warn:#d33; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color:var(--fg); background:var(--bg); }
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; } h2 { font-size: 18px; margin-top: 28px; }
+p, li { line-height: 1.6; }
+.muted { color: var(--muted); font-size: 14px; }
+.btn { display:inline-block; padding: 12px 18px; border-radius: 10px; border: 0; background: var(--accent); color:#fff; font-size:16px; text-decoration:none; cursor:pointer; }
+.btn.secondary { background: var(--line); color: var(--fg); }
+.btn.kakao { background:#fee500; color:#191600; }
+.btn:disabled { opacity: .4; }
+.card { background: var(--card); border:1px solid var(--line); border-radius: 12px; padding: 16px; margin: 12px 0; }
+.stage { position: relative; }
+canvas.photo { width: 100%; height: auto; touch-action: none; border-radius: 8px; background:#000; }
+canvas.loupe { position: absolute; top: 8px; left: 8px; width: 120px; height: 120px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); display: none; pointer-events: none; }
+.step { font-weight: 600; margin: 8px 0; }
+.row { display:flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+label { display:block; margin: 10px 0 4px; font-size: 14px; }
+select, input[type=number], input[type=text] { width: 100%; padding: 10px; font-size: 16px; border:1px solid var(--line); border-radius: 8px; }
+.checks label { display:inline-flex; gap:4px; margin-right: 12px; font-size: 15px; }
+.error { color: var(--warn); }
+.result td { padding: 6px 12px 6px 0; }

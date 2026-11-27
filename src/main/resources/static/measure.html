@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발 재기</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main>
+  <h1>발 재기</h1>
+  <div class="card">
+    <p class="step">찍는 법</p>
+    <ol class="muted">
+      <li>A4 용지를 벽에 붙이지 말고 바닥에 세로로 놓아요.</li>
+      <li>양말을 신은 채 한 발을 종이 위에 올리고, 뒤꿈치를 종이 아래쪽 끝 근처에 둬요.</li>
+      <li>휴대폰을 무릎 높이에서 바로 위로 들고 종이 네 모서리가 다 보이게 찍어요. 다른 사람이 찍어 주면 더 정확해요.</li>
+    </ol>
+  </div>
+
+  <section id="left"></section>
+  <section id="right"></section>
+
+  <h2>몇 가지만 물어볼게요</h2>
+  <div class="card">
+    <label for="usualSize">평소 운동화 사이즈(mm)</label>
+    <input id="usualSize" type="number" min="200" max="320" step="5" value="260">
+    <label for="shoeType">찾는 신발</label>
+    <select id="shoeType"><option value="RUNNING">러닝화</option><option value="SNEAKER">일반 운동화</option></select>
+    <label for="currentShoe">지금 신는 신발(선택)</label>
+    <input id="currentShoe" type="text" maxlength="100" placeholder="예: 나이키 페가수스 41">
+    <label for="archType">젖은 발로 종이를 밟았을 때 발바닥 모양</label>
+    <select id="archType">
+      <option value="UNKNOWN">안 해 봤어요</option>
+      <option value="LOW">발바닥이 거의 다 찍힘(평발 쪽)</option>
+      <option value="NORMAL">가운데가 반쯤 비어 있음</option>
+      <option value="HIGH">앞꿈치·뒤꿈치만 찍힘(요족 쪽)</option>
+    </select>
+    <label>신발 신을 때 불편했던 점</label>
+    <div class="checks" id="discomforts">
+      <label><input type="checkbox" value="새끼발가락 눌림">새끼발가락 눌림</label>
+      <label><input type="checkbox" value="엄지발가락 닿음">엄지발가락 닿음</label>
+      <label><input type="checkbox" value="뒤꿈치 헐거움">뒤꿈치 헐거움</label>
+      <label><input type="checkbox" value="발등 압박">발등 압박</label>
+      <label><input type="checkbox" value="발볼 조임">발볼 조임</label>
+    </div>
+    <label for="weeklyKm">일주일에 달리는 거리</label>
+    <select id="weeklyKm">
+      <option value="0">거의 안 달려요</option><option value="0-10">10km 미만</option>
+      <option value="10-20">10~20km</option><option value="20+">20km 이상</option>
+    </select>
+  </div>
+
+  <p id="error" class="error"></p>
+  <button id="submit" class="btn" disabled>측정하기</button>
+  <div id="result"></div>
+</main>
+<script src="/measure.js"></script>
+</body>
+</html>

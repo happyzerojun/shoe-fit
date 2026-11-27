@@ -1,0 +1,64 @@
+package com.shoefit.measurement;
+
+import com.shoefit.common.BusinessException;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class FootMeasurerTest {
+
+    final FootMeasurer measurer = new FootMeasurer();
+
+    /** mm 평면 → 사진 픽셀. 비스듬히 위에서 찍은 것처럼 원근을 준 변환(역방향 검증용). */
+    static ImagePoint photo(double xMm, double yMm) {
+        double w = 0.0009 * yMm + 1;               // 먼 쪽(y 큰 쪽)이 작게 보인다
+        double u = (11 * xMm + 2 * yMm + 300) / w;
+        double v = (1.5 * xMm + 9 * yMm + 200) / w;
+        return new ImagePoint(u, v);
+    }
+
+    static FootPoints footOnPaper(double lengthMm, double widthMm, int startCorner) {
+        List<ImagePoint> corners = List.of(photo(0, 0), photo(210, 0), photo(210, 297), photo(0, 297));
+        List<ImagePoint> rotated = List.of(corners.get(startCorner % 4), corners.get((startCorner + 1) % 4),
+                corners.get((startCorner + 2) % 4), corners.get((startCorner + 3) % 4));
+        double heelY = 10, cx = 105, ballY = heelY + lengthMm * 0.72;
+        return new FootPoints(rotated,
+                photo(cx, heelY), photo(cx + 4, heelY + lengthMm),   // 발끝이 살짝 기울어도
+                photo(cx - widthMm / 2, ballY), photo(cx + widthMm / 2, ballY));
+    }
+
+    @Test
+    void 원근이_있는_사진에서도_실제_길이와_너비를_1mm_안으로_복원한다() {
+        FootSize size = measurer.measure(footOnPaper(265, 102, 0));
+        assertThat(size.lengthMm()).isCloseTo(Math.hypot(4, 265), org.assertj.core.data.Offset.offset(1.0));
+        assertThat(size.ballWidthMm()).isCloseTo(102, org.assertj.core.data.Offset.offset(1.0));
+    }
+
+    @Test
+    void 종이_모서리를_어디서부터_찍어도_결과가_같다() {
+        double base = measurer.measure(footOnPaper(250, 98, 0)).lengthMm();
+        for (int start = 1; start < 4; start++) {
+            assertThat(measurer.measure(footOnPaper(250, 98, start)).lengthMm()).isEqualTo(base);
+        }
+    }
+
+    @Test
+    void 모서리_순서가_꼬이면_거부한다() {
+        FootPoints ok = footOnPaper(260, 100, 0);
+        List<ImagePoint> c = ok.paperCorners();
+        FootPoints twisted = new FootPoints(List.of(c.get(0), c.get(2), c.get(1), c.get(3)),
+                ok.heel(), ok.toe(), ok.ballInner(), ok.ballOuter());
+        assertThatThrownBy(() -> measurer.measure(twisted))
+                .isInstanceOf(BusinessException.class).hasMessageContaining("순서");
+    }
+
+    @Test
+    void 말이_안_되는_발_길이는_거부한다() {
+        assertThatThrownBy(() -> measurer.measure(footOnPaper(120, 50, 0)))
+                .isInstanceOf(BusinessException.class)
+                .extracting("code").isEqualTo("LENGTH_OUT_OF_RANGE");
+    }
+}
