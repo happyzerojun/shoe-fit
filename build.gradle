@@ -13,6 +13,9 @@ java {
 
 repositories { mavenCentral() }
 
+// 윈도우 기본 인코딩(MS949)에서 한글 주석·테스트 이름이 깨져 컴파일이 실패하지 않게 고정.
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
@@ -31,4 +34,14 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-tasks.named('test') { useJUnitPlatform() }
+tasks.named('test') {
+    useJUnitPlatform()
+    // 윈도우 8GB 노트북에서도 IDE·브라우저와 같이 돌 수 있게 힙 상한을 둔다.
+    maxHeapSize = '768m'
+    jvmArgs '-Dfile.encoding=UTF-8'
+    systemProperty 'shoefit.photo.dir', layout.buildDirectory.dir('test-photos').get().asFile.path
+}
+
+tasks.named('bootRun') {
+    jvmArgs = ['-Xms128m', '-Xmx512m']
+}

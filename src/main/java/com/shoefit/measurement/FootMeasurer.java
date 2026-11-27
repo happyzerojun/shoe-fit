@@ -1,0 +1,81 @@
+package com.shoefit.measurement;
+
+import com.shoefit.common.BusinessException;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+/**
+ * 점 좌표 → 발 길이·볼 너비(mm).
+ *
+ * A4 를 세로로 놓고 발을 긴 변 방향으로 올린다는 전제다. 사용자가 어느 모서리부터 찍었는지 모르므로
+ * 세로(210x297)·가로(297x210) 두 가지로 계산해 보고, 발 축(뒤꿈치→발끝)이 297mm 변과 나란한 쪽을 고른다.
+ */
+@Component
+public class FootMeasurer {
+
+    private static final double[][] PORTRAIT = {{0, 0}, {210, 0}, {210, 297}, {0, 297}};
+    private static final double[][] LANDSCAPE = {{0, 0}, {297, 0}, {297, 210}, {0, 210}};
+
+    public FootSize measure(FootPoints p) {
+        double[][] corners = toArray(p.paperCorners());
+        checkConvex(corners);
+
+        Homography h = Homography.fromFourPoints(corners, PORTRAIT);
+        double[] heel = map(h, p.heel());
+        double[] toe = map(h, p.toe());
+        if (Math.abs(toe[0] - heel[0]) > Math.abs(toe[1] - heel[1])) {
+            h = Homography.fromFourPoints(corners, LANDSCAPE);
+            heel = map(h, p.heel());
+            toe = map(h, p.toe());
+        }
+        double length = round1(dist(heel, toe));
+        double width = round1(dist(map(h, p.ballInner()), map(h, p.ballOuter())));
+
+        if (length < 180 || length > 330) {
+            throw new BusinessException("LENGTH_OUT_OF_RANGE",
+                    "발 길이가 " + length + "mm로 나왔어요. 종이 모서리와 뒤꿈치·발끝 점을 다시 확인해 주세요.");
+        }
+        double ratio = width / length;
+        if (ratio < 0.30 || ratio > 0.50) {
+            throw new BusinessException("WIDTH_OUT_OF_RANGE",
+                    "볼 너비가 " + width + "mm로 나왔어요. 볼 양 끝 점을 다시 확인해 주세요.");
+        }
+        return new FootSize(length, width);
+    }
+
+    // 네 점이 볼록 사각형이 아니면(순서가 꼬였거나 한 점이 안쪽) 변환이 뒤틀린다.
+    private static void checkConvex(double[][] c) {
+        int sign = 0;
+        for (int i = 0; i < 4; i++) {
+            double[] a = c[i], b = c[(i + 1) % 4], d = c[(i + 2) % 4];
+            double cross = (b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0]);
+            if (Math.abs(cross) < 1e-6) throw invalidCorners();
+            int s = cross > 0 ? 1 : -1;
+            if (sign == 0) sign = s;
+            else if (s != sign) throw invalidCorners();
+        }
+    }
+
+    private static BusinessException invalidCorners() {
+        return new BusinessException("INVALID_PAPER_CORNERS", "종이 네 모서리를 한 바퀴 도는 순서로 찍어 주세요.");
+    }
+
+    private static double[][] toArray(List<ImagePoint> pts) {
+        double[][] a = new double[4][];
+        for (int i = 0; i < 4; i++) a[i] = new double[]{pts.get(i).x(), pts.get(i).y()};
+        return a;
+    }
+
+    private static double[] map(Homography h, ImagePoint p) {
+        return h.map(p.x(), p.y());
+    }
+
+    private static double dist(double[] a, double[] b) {
+        return Math.hypot(a[0] - b[0], a[1] - b[1]);
+    }
+
+    private static double round1(double v) {
+        return Math.round(v * 10) / 10.0;
+    }
+}
