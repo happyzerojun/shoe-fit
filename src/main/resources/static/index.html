@@ -19,7 +19,12 @@ fetch('/api/me', {credentials: 'same-origin'}).then(async r => {
     const me = await r.json();
     el.innerHTML = '<p>' + me.nickname.replace(/[<>&]/g, '') + '님, 반가워요.</p><a class="btn" href="/measure.html">발 재러 가기</a>';
   } else {
-    el.innerHTML = '<a class="btn kakao" href="/oauth2/authorization/kakao">카카오로 시작하기</a>';
+    const opt = await fetch('/auth/options').then(o => o.json()).catch(() => ({ kakao: true }));
+    let html = '';
+    if (opt.kakao) html += '<a class="btn kakao" href="/oauth2/authorization/kakao">카카오로 시작하기</a> ';
+    if (opt.guest) html += '<a class="btn" href="/guest/login">로그인 없이 체험하기</a>'
+      + '<p class="muted">체험용 데모예요. 결제는 테스트라 돈이 나가지 않고, 서버가 쉬면 기록이 지워져요.</p>';
+    el.innerHTML = html || '<p>지금은 로그인할 수 없어요.</p>';
   }
 });
 </script>

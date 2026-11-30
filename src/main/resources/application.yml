@@ -1,3 +1,6 @@
+server:
+  port: ${PORT:8080}
+
 spring:
   application:
     name: shoe-fit
@@ -42,6 +45,9 @@ shoefit:
     toss:
       client-key: ${TOSS_CLIENT_KEY:}
       secret-key: ${TOSS_SECRET_KEY:}
+  guest-login:
+    # 공개 데모(무료 호스팅)에서만 켠다. 누를 때마다 새 체험 계정이 생긴다.
+    enabled: ${GUEST_LOGIN_ENABLED:false}
   affiliate:
     # 제휴 가입 후 파트너스 링크 형식으로 교체. {query} 자리에 "브랜드 모델 사이즈" 가 들어간다.
     url-template: ${AFFILIATE_URL_TEMPLATE:https://www.coupang.com/np/search?q={query}}

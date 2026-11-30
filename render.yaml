@@ -1,0 +1,12 @@
+# Render 블루프린트: 무료 웹 서비스 1개. DB 는 앱 안의 H2 메모리라 서버가 쉬거나 재배포되면 기록이 지워진다(데모 전용).
+services:
+  - type: web
+    name: shoe-fit
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/shoe-models
+    envVars:
+      - key: GUEST_LOGIN_ENABLED
+        value: "true"
+      - key: PAYMENT_MODE
+        value: mock

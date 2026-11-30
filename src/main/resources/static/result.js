@@ -25,11 +25,12 @@ async function load() {
       <div class="row">
         <a class="btn" href="${item.buyUrl}" target="_blank" rel="noopener">최저가 찾기</a>
       </div>
-      <p class="muted">사서 신어 보셨나요?
+      <p class="muted">사서 신어 보셨나요?</p>
+      <div class="row">
         <button class="btn secondary" data-fb="${item.id}" data-v="TOO_SMALL">작아요</button>
         <button class="btn secondary" data-fb="${item.id}" data-v="FIT">딱 맞아요</button>
         <button class="btn secondary" data-fb="${item.id}" data-v="TOO_LARGE">커요</button>
-      </p>
+      </div>
     </div>`).join('');
   document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => feedback(b));
   const pw = document.getElementById('paywall');
