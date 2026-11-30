@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>추천 결과</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main>
+  <h1>나에게 맞는 러닝화</h1>
+  <div id="items"></div>
+  <div id="paywall" class="card" hidden>
+    <p class="step">나머지 <span id="locked"></span>개 모델의 사이즈·발볼 진단 보기</p>
+    <p class="muted">브랜드마다 같은 270이라도 길이와 발볼이 달라요. 모델별로 몇 mm를 사야 하는지, 와이드가 필요한지 알려 드려요.</p>
+    <button id="pay" class="btn">2,900원으로 전체 보기</button>
+    <p id="mockNote" class="muted" hidden>지금은 테스트 결제예요. 실제로 돈이 나가지 않아요.</p>
+  </div>
+  <p id="error" class="error"></p>
+  <p class="muted">구매 링크는 쇼핑몰 검색 결과로 연결돼요.</p>
+</main>
+<script src="/result.js"></script>
+</body>
+</html>

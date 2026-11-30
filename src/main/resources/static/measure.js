@@ -166,6 +166,7 @@ function showResult(m) {
       <tr><td>오른발 길이</td><td><b>${m.rightLengthMm} mm</b></td></tr>
       <tr><td>볼 너비</td><td><b>${m.ballWidthMm} mm</b></td></tr>
     </table>
-    <p class="muted">신발은 더 긴 발(${longer} mm) 기준으로 고릅니다. 모델별 추천은 다음 단계에서 보여 드려요.</p></div>`;
+    <p class="muted">신발은 더 긴 발(${longer} mm) 기준으로 고릅니다.</p>
+    <a class="btn" href="/result.html?m=${m.id}">나에게 맞는 러닝화 보기</a></div>`;
   document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
 }

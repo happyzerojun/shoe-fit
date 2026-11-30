@@ -8,13 +8,13 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class FootMeasurerTest {
+public class FootMeasurerTest {
 
     // 보정값 0: 순수 기하 계산이 맞는지만 본다.
     final FootMeasurer measurer = new FootMeasurer(0, 0);
 
     /** mm 평면 → 사진 픽셀. 거의 바로 위에서(약 5° 기울여) 찍은 것처럼 원근을 준 변환(역방향 검증용). */
-    static ImagePoint photo(double xMm, double yMm) {
+    public static ImagePoint photo(double xMm, double yMm) {
         return photo(xMm, yMm, 0.0002);
     }
 
@@ -25,7 +25,7 @@ class FootMeasurerTest {
         return new ImagePoint(u, v);
     }
 
-    static FootPoints footOnPaper(double lengthMm, double widthMm, int startCorner) {
+    public static FootPoints footOnPaper(double lengthMm, double widthMm, int startCorner) {
         List<ImagePoint> corners = List.of(photo(0, 0), photo(210, 0), photo(210, 297), photo(0, 297));
         List<ImagePoint> rotated = List.of(corners.get(startCorner % 4), corners.get((startCorner + 1) % 4),
                 corners.get((startCorner + 2) % 4), corners.get((startCorner + 3) % 4));
