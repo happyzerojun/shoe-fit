@@ -36,6 +36,15 @@ shoefit:
   photo:
     # 로컬은 프로젝트 아래 data/photos. 운영(R2)으로 바꿀 때 PhotoStorage 구현만 교체.
     dir: ${PHOTO_DIR:./data/photos}
+  payment:
+    # mock: 돈이 오가지 않는 목업(기본). toss: 토스 테스트 키(test_)로 실제 결제창. 사업자등록 전 라이브 키 금지.
+    mode: ${PAYMENT_MODE:mock}
+    toss:
+      client-key: ${TOSS_CLIENT_KEY:}
+      secret-key: ${TOSS_SECRET_KEY:}
+  affiliate:
+    # 제휴 가입 후 파트너스 링크 형식으로 교체. {query} 자리에 "브랜드 모델 사이즈" 가 들어간다.
+    url-template: ${AFFILIATE_URL_TEMPLATE:https://www.coupang.com/np/search?q={query}}
 
 ---
 # 로컬 기본값: H2 를 MySQL 모드로 띄운다. 운영은 prod 프로필 + 환경 변수.

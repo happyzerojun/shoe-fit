@@ -6,6 +6,7 @@ import com.shoefit.common.BusinessException;
 import com.shoefit.common.NotFoundException;
 import com.shoefit.photo.Photo;
 import com.shoefit.photo.PhotoRepository;
+import com.shoefit.recommend.RecommendationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +28,7 @@ public class MeasurementService {
     private final ObjectMapper objectMapper;
     private final Clock clock;
     private final TransactionTemplate transactionTemplate;
+    private final RecommendationService recommendationService;
 
     /**
      * 측정과 문진을 한 트랜잭션으로 저장한다. 문진 저장이 실패하면 측정도 롤백돼 "문진 없는 측정"이 남지 않는다.
@@ -52,6 +54,7 @@ public class MeasurementService {
         FootMeasurement m = measurementRepository.save(new FootMeasurement(memberId, left, right, req.archType(),
                 leftPhoto.getStorageKey(), rightPhoto.getStorageKey(), expires, pointsJson, LocalDateTime.now(clock)));
         SurveyAnswer s = surveyAnswerRepository.save(new SurveyAnswer(m.getId(), req.survey()));
+        recommendationService.generate(m, s);   // 같은 트랜잭션: 추천 생성이 실패하면 측정도 롤백
         return MeasurementResponse.of(m, s);
     }
 
