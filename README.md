@@ -27,6 +27,12 @@
 
 ## ✨ 화면
 
+**▶ 내레이션 시연 영상 (55초, 목소리·배경음 포함)** 이미지를 누르면 영상이 열려요.
+
+[<img src="docs/demo/narrated-poster.jpg" width="640" alt="shoe-fit 내레이션 시연 영상 (클릭하면 재생)"/>](docs/demo/narrated.mp4)
+
+**GIF**
+
 `./gradlew bootRun --args='--shoefit.dev-login.enabled=true'`로 띄운 앱을 자동으로 조작해 녹화했어요. 발 사진은 **녹화용으로 만든 합성 이미지**(A4 종이 위 발 모양)예요. 왼발·오른발 사진 업로드 → 종이 모서리 4개와 발 끝·볼 점 찍기 → 설문 → 측정(263.5mm) → 추천 1개 무료 → 모의 결제 후 10개 순서예요. 영상: [docs/demo/demo.mp4](docs/demo/demo.mp4)
 
 <img src="docs/demo/demo.gif" width="360" alt="shoe-fit 시연"/>
