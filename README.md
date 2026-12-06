@@ -82,7 +82,7 @@ export KAKAO_CLIENT_ID=<카카오 REST API 키>
 운영: `SPRING_PROFILES_ACTIVE=prod`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` 환경 변수.
 
 ## 무료 배포 (Render, 데모 전용)
-- `render.yaml` + `Dockerfile`. Render에서 GitLab 저장소를 연결해 Blueprint로 만들면 끝. 로컬 개발엔 Docker를 쓰지 않는다.
+- `render.yaml` + `Dockerfile`. Render에서 GitHub 저장소 주소로 Blueprint를 만들면 끝(배포 주소: https://shoe-fit.onrender.com). 로컬 개발엔 Docker를 쓰지 않는다.
 - 게스트 체험(`GUEST_LOGIN_ENABLED=true`): 누를 때마다 새 체험 계정. 카카오 키 없이 전 과정을 써 볼 수 있다. 프로세스당 500명 상한.
 - DB는 H2 메모리라 서버가 쉬거나(15분 무요청) 재배포되면 기록이 지워진다. 결제는 모의 결제.
 - JVM: 힙 256MB, SerialGC. 실측 RSS 약 284MB(로컬 리눅스)라 512MB 인스턴스에 들어간다(인스턴스 메모리는 가정).
