@@ -1,6 +1,43 @@
-# shoe-fit
+<div align="center">
+  <h1>👟 shoe-fit</h1>
+  <p><a href="https://github.com/happyzerojun/shoe-fit/actions/workflows/ci.yml"><img src="https://github.com/happyzerojun/shoe-fit/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a></p>
+  <p><strong>집에서 발 사진 2장으로 브랜드·모델별 운동화 사이즈와 폭을 추천하는 데모 서비스</strong></p>
+  <p>🧪 <b>테스트</b> 28개 &nbsp;·&nbsp; 📐 A4 원근 보정(호모그래피, 순수 Java) &nbsp;·&nbsp; 💳 모의 결제 / 토스 테스트 키만 허용 &nbsp;·&nbsp; PRD: <a href="https://claude.ai/artifact/E3iStqx92xCUbHrBEcxqWz">링크</a></p>
+</div>
 
-집에서 발 사진 2장으로 브랜드·모델별 운동화 사이즈와 폭을 추천하는 데모 서비스. PRD: https://claude.ai/artifact/E3iStqx92xCUbHrBEcxqWz
+## 🎯 한눈에 보기
+
+| 문제 | 해결 | 증거 (테스트) |
+|---|---|---|
+| 휴대폰으로 찍은 사진은 **비스듬해서 길이를 잴 수 없다** | 종이(A4) 네 모서리 → 호모그래피로 원근 보정(OpenCV 없이 순수 Java), 너무 비스듬하면 다시 찍게 안내 | 원근 있는 합성 사진에서 길이·너비 1mm 안 복원, 모서리 순서 꼬임 거부 |
+| 같은 카카오 계정으로 **동시에 로그인**하면 회원이 두 명 | UNIQUE 제약 + 위반 시 재조회 | 동시 로그인 10건 → 회원 1명 |
+| 결제가 **중복 승인**되거나 금액이 위조된다 | `payment.measurement_id` UNIQUE + `version` 낙관적 락, 금액은 서버가 검증 | 승인 멱등, 금액 위조 거부, 동시 주문 10건 → 1건 |
+| 외부 결제 승인을 기다리는 동안 **커넥션 풀이 고갈** | 외부 API는 DB 트랜잭션 밖에서 호출, PG 승인 후 저장 실패는 `RECONCILE` ERROR 로그 | – |
+| 사진에 **위치정보(EXIF GPS)** 가 실려 서버로 간다 | 브라우저에서 1600px로 줄여 다시 그려 업로드(메타데이터 제거), 7일 뒤 자동 삭제, 확장자 대신 파일 앞 바이트로 형식 판별 | 확장자 속인 파일 거부, 남의 사진 키 거부 |
+
+## 💻 Tech Stack
+
+| 구분 | 기술 |
+|---|---|
+| **Backend** | ![Java 21](https://img.shields.io/badge/Java_21-007396?style=flat&logo=openjdk&logoColor=white) ![Spring Boot 3.4](https://img.shields.io/badge/Spring_Boot_3.4-6DB33F?style=flat&logo=springboot&logoColor=white) ![Spring Security OAuth2](https://img.shields.io/badge/Spring_Security_OAuth2-6DB33F?style=flat&logo=springsecurity&logoColor=white) ![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=flat&logo=spring&logoColor=white) ![Flyway](https://img.shields.io/badge/Flyway-CC0200?style=flat&logo=flyway&logoColor=white) ![Gradle](https://img.shields.io/badge/Gradle-02303A?style=flat&logo=gradle&logoColor=white) |
+| **Database** | ![H2](https://img.shields.io/badge/H2-09476B?style=flat&logo=h2database&logoColor=white) ![MySQL](https://img.shields.io/badge/MySQL_운영-4479A1?style=flat&logo=mysql&logoColor=white) |
+| **External** | ![Kakao Login](https://img.shields.io/badge/카카오_로그인-FFCD00?style=flat&logo=kakao&logoColor=black) ![Toss Payments](https://img.shields.io/badge/토스페이먼츠_테스트-0064FF?style=flat&logo=toss&logoColor=white) |
+| **Frontend** | ![HTML_CSS_JS](https://img.shields.io/badge/HTML_CSS_JS-E34F26?style=flat&logo=html5&logoColor=white) (빌드 도구 없음, Canvas로 점 찍기·돋보기) |
+| **Infra / CI** | ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white) ![Render](https://img.shields.io/badge/Render-46E3B7?style=flat&logo=render&logoColor=black) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat&logo=githubactions&logoColor=white) |
+
+## ✨ 화면
+
+**▶ 내레이션 시연 영상 (55초, 목소리·배경음 포함)**
+
+https://github.com/user-attachments/assets/1ce878bb-4bc5-4e8a-9cb8-5311993f3d02
+
+<sub>재생이 안 되면 [영상 파일](docs/demo/narrated.mp4)을 열어 주세요.</sub>
+
+**GIF**
+
+`./gradlew bootRun --args='--shoefit.dev-login.enabled=true'`로 띄운 앱을 자동으로 조작해 녹화했어요. 발 사진은 **녹화용으로 만든 합성 이미지**(A4 종이 위 발 모양)예요. 왼발·오른발 사진 업로드 → 종이 모서리 4개와 발 끝·볼 점 찍기 → 설문 → 측정(263.5mm) → 추천 1개 무료 → 모의 결제 후 10개 순서예요. 영상: [docs/demo/demo.mp4](docs/demo/demo.mp4)
+
+<img src="docs/demo/demo.gif" width="360" alt="shoe-fit 시연"/>
 
 ## 1주 차 범위 (완료)
 - Spring Boot 3.4 / Java 21 / Spring Data JPA / Flyway
