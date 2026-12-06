@@ -27,9 +27,11 @@
 
 ## ✨ 화면
 
-**▶ 내레이션 시연 영상 (55초, 목소리·배경음 포함)** 이미지를 누르면 영상이 열려요.
+**▶ 내레이션 시연 영상 (55초, 목소리·배경음 포함)**
 
-[<img src="docs/demo/narrated-poster.jpg" width="640" alt="shoe-fit 내레이션 시연 영상 (클릭하면 재생)"/>](docs/demo/narrated.mp4)
+https://github.com/user-attachments/assets/1ce878bb-4bc5-4e8a-9cb8-5311993f3d02
+
+<sub>재생이 안 되면 [영상 파일](docs/demo/narrated.mp4)을 열어 주세요.</sub>
 
 **GIF**
 
