@@ -1,5 +1,7 @@
 package com.shoefit.recommend;
 
+import com.shoefit.common.LoginMember;
+import com.shoefit.measurement.FootMeasurementRepository;
 import com.shoefit.payment.PaymentRepository;
 import com.shoefit.payment.PaymentStatus;
 import com.shoefit.shoe.ShoeModel;
@@ -9,9 +11,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,6 +19,7 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 /**
@@ -27,12 +27,18 @@ import java.time.LocalDateTime;
  * 제휴(쿠팡 파트너스 등) 가입 전이라 기본은 일반 검색 주소다. 가입 후 shoefit.affiliate.url-template 만 바꾼다.
  * 제휴 링크로 바꾸면 결과 화면에 "파트너스 활동으로 수수료를 받을 수 있음" 문구를 반드시 표시(공정위 추천·보증 심사지침).
  * 유료 추천 링크는 결제 전엔 열리지 않게 해서, 링크만으로 모델명이 새지 않게 한다.
+ *
+ * 로그인한 본인의 추천만 연다. 예전엔 누구나 id 를 1부터 넣어 가며 남의 추천(모델명·사이즈)을 보고
+ * 클릭 기록을 무한히 쌓을 수 있었다(메모리 DB 가 차서 서버가 죽는 길). 클릭은 같은 회원·추천당 10분에 1건만 남긴다.
  */
 @RestController
 @RequiredArgsConstructor
 public class AffiliateController {
 
+    static final Duration CLICK_DEDUP_WINDOW = Duration.ofMinutes(10);
+
     private final RecommendationRepository recommendationRepository;
+    private final FootMeasurementRepository measurementRepository;
     private final ShoeModelRepository shoeModelRepository;
     private final PaymentRepository paymentRepository;
     private final AffiliateClickRepository clickRepository;
@@ -42,13 +48,20 @@ public class AffiliateController {
     private String urlTemplate;
 
     @GetMapping("/r/{recommendationId}")
-    public ResponseEntity<Void> go(@PathVariable Long recommendationId) {
+    public ResponseEntity<Void> go(@LoginMember Long memberId, @PathVariable Long recommendationId) {
         Recommendation rec = recommendationRepository.findById(recommendationId).orElse(null);
-        if (rec == null || (rec.getTier() == Tier.PAID && !paid(rec.getMeasurementId()))) {
+        // 없는 추천, 남의 추천, 결제 전 유료 추천을 모두 같은 404 로 돌려 존재 여부가 새지 않게 한다.
+        if (rec == null
+                || measurementRepository.findByIdAndMemberId(rec.getMeasurementId(), memberId).isEmpty()
+                || (rec.getTier() == Tier.PAID && !paid(rec.getMeasurementId()))) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
         ShoeModel model = shoeModelRepository.findById(rec.getShoeModelId()).orElseThrow();
-        clickRepository.save(new AffiliateClick(rec.getId(), currentMemberId(), LocalDateTime.now(clock)));
+        LocalDateTime now = LocalDateTime.now(clock);
+        // 동시에 두 번 눌리면 2건이 남을 수 있지만(검사→저장 사이 경합), 집계용이라 감수한다.
+        if (!clickRepository.existsByRecommendationIdAndMemberIdAndClickedAtAfter(rec.getId(), memberId, now.minus(CLICK_DEDUP_WINDOW))) {
+            clickRepository.save(new AffiliateClick(rec.getId(), memberId, now));
+        }
 
         String query = model.getBrand() + " " + model.getName() + (rec.isWideRecommended() ? " 와이드" : "") + " " + rec.getSizeMm();
         String url = urlTemplate.replace("{query}", URLEncoder.encode(query, StandardCharsets.UTF_8));
@@ -58,13 +71,5 @@ public class AffiliateController {
     private boolean paid(Long measurementId) {
         return paymentRepository.findByMeasurementId(measurementId)
                 .map(p -> p.getStatus() == PaymentStatus.DONE).orElse(false);
-    }
-
-    private static Long currentMemberId() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof OAuth2User u && u.getAttribute("memberId") instanceof Number n) {
-            return n.longValue();
-        }
-        return null;
     }
 }

@@ -2,9 +2,11 @@ package com.shoefit.measurement;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.shoefit.member.MemberService;
+import com.shoefit.photo.PhotoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -12,10 +14,13 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -30,6 +35,8 @@ class MeasurementApiTest {
     @Autowired MockMvc mvc;
     @Autowired MemberService memberService;
     @Autowired ObjectMapper json;
+    @Autowired PhotoRepository photoRepository;
+    @Value("${shoefit.photo.dir}") String photoDir;
 
     Long me;
     Long other;
@@ -119,6 +126,34 @@ class MeasurementApiTest {
         mvc.perform(post("/api/measurements").with(as(me))
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void 측정에_쓴_사진은_바로_지워지고_다시_쓸_수_없다() throws Exception {
+        String left = upload(me), right = upload(me);
+        assertThat(Files.exists(Path.of(photoDir, left))).isTrue();
+        mvc.perform(post("/api/measurements").with(as(me)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request(left, right))))
+                .andExpect(status().isCreated());
+
+        // 서버는 사진을 읽지 않으므로 측정 직후 파일과 행을 지운다(개인정보).
+        assertThat(Files.exists(Path.of(photoDir, left))).isFalse();
+        assertThat(Files.exists(Path.of(photoDir, right))).isFalse();
+        assertThat(photoRepository.findByStorageKeyAndMemberId(left, me)).isEmpty();
+
+        mvc.perform(post("/api/measurements").with(as(me)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request(left, right))))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PHOTO_NOT_FOUND"));
+    }
+
+    @Test
+    void 왼발과_오른발에_같은_사진을_쓸_수_없다() throws Exception {
+        String key = upload(me);
+        mvc.perform(post("/api/measurements").with(as(me)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request(key, key))))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("SAME_PHOTO"));
     }
 
     @Test

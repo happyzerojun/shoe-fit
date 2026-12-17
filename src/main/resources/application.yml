@@ -1,5 +1,15 @@
 server:
   port: ${PORT:8080}
+  # Render 등 프록시 뒤에서 X-Forwarded-Proto/For 를 믿어 https·원래 주소를 알아낸다(HSTS, 카카오 redirect-uri 가 https 로).
+  # 주의: X-Forwarded-For 첫 값은 사용자가 위조할 수 있다. IP 별 제한은 보조이고 전체 상한(rate-limit)이 따로 있다.
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        # 배포(https)에서는 반드시 true. http://localhost 로 개발할 때만 COOKIE_SECURE=false.
+        secure: ${COOKIE_SECURE:true}
+        http-only: true
+        same-site: lax
 
 spring:
   application:
@@ -39,8 +49,15 @@ shoefit:
   photo:
     # 로컬은 프로젝트 아래 data/photos. 운영(R2)으로 바꿀 때 PhotoStorage 구현만 교체.
     dir: ${PHOTO_DIR:./data/photos}
+    # 회원당 하루 업로드 수(측정 1번에 2장). 디스크 남은 공간이 이보다 적으면 업로드를 거절(503).
+    max-per-day: ${PHOTO_MAX_PER_DAY:20}
+    min-free-mb: ${PHOTO_MIN_FREE_MB:200}
+  measurement:
+    # 회원당 최근 24시간 측정 수.
+    max-per-day: ${MEASUREMENT_MAX_PER_DAY:20}
   payment:
     # mock: 돈이 오가지 않는 목업(기본). toss: 토스 테스트 키(test_)로 실제 결제창. 사업자등록 전 라이브 키 금지.
+    # 정확히 mock 또는 toss 만 받는다. 다른 값이면 서버가 뜨지 않는다(조용히 mock 으로 떨어지지 않게).
     mode: ${PAYMENT_MODE:mock}
     toss:
       client-key: ${TOSS_CLIENT_KEY:}
@@ -48,22 +65,37 @@ shoefit:
   guest-login:
     # 공개 데모(무료 호스팅)에서만 켠다. 누를 때마다 새 체험 계정이 생긴다.
     enabled: ${GUEST_LOGIN_ENABLED:false}
+    # 최근 1시간 동안 만들 수 있는 게스트 수(전체)와 IP 하나당 수. 넘으면 503/429.
+    max-per-hour: ${GUEST_MAX_PER_HOUR:60}
+    max-per-ip-per-hour: ${GUEST_MAX_PER_IP_PER_HOUR:5}
+    # 이 시간이 지난 게스트 계정과 기록은 매시 지운다(메모리 DB 보호).
+    retention-hours: ${GUEST_RETENTION_HOURS:6}
+  rate-limit:
+    # 서버 메모리에서 분당 요청 수를 센다(재시작하면 초기화). 넘으면 429.
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    api-per-minute: 120          # /api 회원(없으면 IP)당
+    writes-per-minute: 30        # /api 쓰기(POST 등)
+    auth-per-minute: 20          # /guest /oauth2 /login /r IP당
+    anonymous-global-per-minute: 300   # 로그인 안 한 요청 전체 합
   affiliate:
     # 제휴 가입 후 파트너스 링크 형식으로 교체. {query} 자리에 "브랜드 모델 사이즈" 가 들어간다.
     url-template: ${AFFILIATE_URL_TEMPLATE:https://www.coupang.com/np/search?q={query}}
 
 ---
 # 로컬 기본값: H2 를 MySQL 모드로 띄운다. 운영은 prod 프로필 + 환경 변수.
+# local 프로필(개발용 가짜 로그인을 켤 때)도 같은 메모리 DB 를 쓴다.
 spring:
   config:
     activate:
-      on-profile: default
+      on-profile: default | local
   datasource:
     url: jdbc:h2:mem:shoefit;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
     password:
 
 ---
+# 운영: Neon 무료 Postgres(카드 없는 무료 플랜이라 한도를 넘으면 청구가 아니라 DB가 멈춘다).
+# DB_URL 예: jdbc:postgresql://<호스트>/shoefit?sslmode=require
 spring:
   config:
     activate:
@@ -73,11 +105,10 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     hikari:
-      maximum-pool-size: 10
-server:
-  forward-headers-strategy: framework
-  servlet:
-    session:
-      cookie:
-        secure: true
-        same-site: lax
+      # 무료 인스턴스 메모리와 Neon 무료 연결 수를 아끼려고 작게 둔다.
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      # Neon은 5분 쉬면 잠들고 첫 연결에 몇 초 걸린다.
+      connection-timeout: 15000
+  flyway:
+    # Postgres 문법으로 쓴 마이그레이션(db/migration은 로컬 H2·MySQL용).
+    locations: ${FLYWAY_LOCATIONS:classpath:db/postgresql}

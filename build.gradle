@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.4.1'
+    id 'org.springframework.boot' version '3.5.16'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
@@ -25,12 +25,16 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-mysql'
+    implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'com.mysql:mysql-connector-j'
+    runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'com.h2database:h2'
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
+    // 운영 DB(Postgres)와 같은 종류로 마이그레이션·엔티티 검증을 돌린다. 실제 Postgres 바이너리를 내려받아 띄운다.
+    testImplementation 'io.zonky.test:embedded-postgres:2.1.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -40,8 +44,12 @@ tasks.named('test') {
     maxHeapSize = '768m'
     jvmArgs '-Dfile.encoding=UTF-8'
     systemProperty 'shoefit.photo.dir', layout.buildDirectory.dir('test-photos').get().asFile.path
+    // 한 테스트가 1분 안에 같은 회원으로 수십 번 부르므로 요청 수 제한은 끈다. 제한 자체는 RateLimitFilterTest 가 켜서 본다.
+    systemProperty 'shoefit.rate-limit.enabled', 'false'
 }
 
 tasks.named('bootRun') {
     jvmArgs = ['-Xms128m', '-Xmx512m']
+    // 로컬은 http 라 Secure 쿠키를 쓰면 휴대폰(같은 와이파이 IP)·사파리에서 로그인이 안 된다. 배포는 기본값 true.
+    environment 'COOKIE_SECURE', System.getenv('COOKIE_SECURE') ?: 'false'
 }

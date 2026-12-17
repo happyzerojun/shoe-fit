@@ -36,7 +36,15 @@ public class FootMeasurer {
         double[][] corners = toArray(p.paperCorners());
         checkConvex(corners);
         checkStraightDown(corners);
+        try {
+            return compute(corners, p);
+        } catch (IllegalArgumentException e) {
+            // 변환이 퇴화했거나 점이 무한대로 보내지는 위치(소실선 위)에 찍힌 경우. 예전엔 500 이 났다.
+            throw invalidPoints();
+        }
+    }
 
+    private FootSize compute(double[][] corners, FootPoints p) {
         Homography h = Homography.fromFourPoints(corners, PORTRAIT);
         double[] heel = map(h, p.heel());
         double[] toe = map(h, p.toe());
@@ -47,6 +55,8 @@ public class FootMeasurer {
         }
         double length = round1(dist(heel, toe) + lengthCorrectionMm);
         double width = round1(dist(map(h, p.ballInner()), map(h, p.ballOuter())) + widthCorrectionMm);
+        // NaN 은 아래 범위 비교를 모두 통과해 버리므로 먼저 거른다(저장할 때 BigDecimal 변환에서 500).
+        if (!Double.isFinite(length) || !Double.isFinite(width)) throw invalidPoints();
 
         if (length < 180 || length > 330) {
             throw new BusinessException("LENGTH_OUT_OF_RANGE",
@@ -95,6 +105,10 @@ public class FootMeasurer {
 
     private static double ratio(double a, double b) {
         return Math.max(a, b) / Math.min(a, b);
+    }
+
+    private static BusinessException invalidPoints() {
+        return new BusinessException("INVALID_POINTS", "점 위치로 계산할 수 없어요. 종이 모서리와 발 점을 다시 찍어 주세요.");
     }
 
     private static BusinessException invalidCorners() {

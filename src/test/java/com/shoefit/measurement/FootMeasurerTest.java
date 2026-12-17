@@ -51,6 +51,17 @@ public class FootMeasurerTest {
     }
 
     @Test
+    void 점이_종이_평면의_소실선_위에_찍혀도_500이_아니라_입력_오류로_답한다() {
+        FootPoints ok = footOnPaper(260, 100, 0);
+        // photo() 변환에서 y 를 무한히 키운 곳(소실점). 이 점은 종이 평면에서 무한대로 보내진다.
+        ImagePoint vanishing = new ImagePoint(2 / 0.0002, 9 / 0.0002);
+        FootPoints bad = new FootPoints(ok.paperCorners(), vanishing, ok.toe(), ok.ballInner(), ok.ballOuter());
+        assertThatThrownBy(() -> measurer.measure(bad))
+                .isInstanceOf(BusinessException.class)
+                .extracting(e -> ((BusinessException) e).getCode()).isEqualTo("INVALID_POINTS");
+    }
+
+    @Test
     void 모서리_순서가_꼬이면_거부한다() {
         FootPoints ok = footOnPaper(260, 100, 0);
         List<ImagePoint> c = ok.paperCorners();
