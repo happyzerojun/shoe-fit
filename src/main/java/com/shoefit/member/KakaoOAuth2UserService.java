@@ -1,6 +1,6 @@
 package com.shoefit.member;
 
-import lombok.RequiredArgsConstructor;
+import com.shoefit.config.OAuthHttpClients;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
@@ -14,10 +14,14 @@ import java.util.Map;
 
 /** 카카오 사용자 정보를 받아 회원으로 저장하고, 세션 principal 의 이름을 회원 id 로 둔다. */
 @Service
-@RequiredArgsConstructor
 public class KakaoOAuth2UserService extends DefaultOAuth2UserService {
 
     private final MemberService memberService;
+
+    public KakaoOAuth2UserService(MemberService memberService) {
+        this.memberService = memberService;
+        setRestOperations(OAuthHttpClients.userInfoRestTemplate());   // 카카오가 느릴 때 스레드가 묶이지 않게(연결 3초, 응답 5초)
+    }
 
     @Override
     public OAuth2User loadUser(OAuth2UserRequest request) throws OAuth2AuthenticationException {

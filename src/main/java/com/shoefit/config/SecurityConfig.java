@@ -53,6 +53,7 @@ public class SecurityConfig {
                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                 request -> request.getRequestURI().startsWith("/api/")))
             .oauth2Login(oauth -> oauth
+                .tokenEndpoint(token -> token.accessTokenResponseClient(OAuthHttpClients.tokenClient()))
                 .userInfoEndpoint(user -> user.userService(kakaoOAuth2UserService))
                 .defaultSuccessUrl("/", true))
             .logout(logout -> logout.logoutUrl("/api/logout").logoutSuccessUrl("/"))
