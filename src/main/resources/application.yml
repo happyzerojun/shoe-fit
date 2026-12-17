@@ -39,6 +39,12 @@ shoefit:
   photo:
     # 로컬은 프로젝트 아래 data/photos. 운영(R2)으로 바꿀 때 PhotoStorage 구현만 교체.
     dir: ${PHOTO_DIR:./data/photos}
+    # 회원당 하루 업로드 수(측정 1번에 2장). 디스크 남은 공간이 이보다 적으면 업로드를 거절(503).
+    max-per-day: ${PHOTO_MAX_PER_DAY:20}
+    min-free-mb: ${PHOTO_MIN_FREE_MB:200}
+  measurement:
+    # 회원당 최근 24시간 측정 수.
+    max-per-day: ${MEASUREMENT_MAX_PER_DAY:20}
   payment:
     # mock: 돈이 오가지 않는 목업(기본). toss: 토스 테스트 키(test_)로 실제 결제창. 사업자등록 전 라이브 키 금지.
     mode: ${PAYMENT_MODE:mock}

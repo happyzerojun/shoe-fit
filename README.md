@@ -13,7 +13,7 @@
 | 같은 카카오 계정으로 **동시에 로그인**하면 회원이 두 명 | UNIQUE 제약 + 위반 시 재조회 | 동시 로그인 10건 → 회원 1명 |
 | 결제가 **중복 승인**되거나 금액이 위조된다 | `payment.measurement_id` UNIQUE + `version` 낙관적 락, 금액은 서버가 검증 | 승인 멱등, 금액 위조 거부, 동시 주문 10건 → 1건 |
 | 외부 결제 승인을 기다리는 동안 **커넥션 풀이 고갈** | 외부 API는 DB 트랜잭션 밖에서 호출, PG 승인 후 저장 실패는 `RECONCILE` ERROR 로그 | – |
-| 사진에 **위치정보(EXIF GPS)** 가 실려 서버로 간다 | 브라우저에서 1600px로 줄여 다시 그려 업로드(메타데이터 제거), 7일 뒤 자동 삭제, 확장자 대신 파일 앞 바이트로 형식 판별 | 확장자 속인 파일 거부, 남의 사진 키 거부 |
+| 사진에 **위치정보(EXIF GPS)** 가 실려 서버로 간다 | 브라우저에서 1600px로 줄여 다시 그려 업로드(메타데이터 제거), 측정에 쓰면 바로·안 쓰면 7일 뒤 삭제, 확장자 대신 파일 앞 바이트로 형식 판별 | 확장자 속인 파일 거부, 남의 사진 키 거부 |
 
 ## 💻 Tech Stack
 
@@ -46,7 +46,7 @@ https://github.com/user-attachments/assets/1ce878bb-4bc5-4e8a-9cb8-5311993f3d02
 - `GET /api/shoe-models` (로그인 불필요)
 
 ## 2주 차 범위 (완료)
-- 사진 업로드 `POST /api/photos` (JPG/PNG/WEBP, 10MB, 파일 앞 바이트로 형식 판별, 7일 뒤 자동 삭제)
+- 사진 업로드 `POST /api/photos` (JPG/PNG/WEBP, 10MB, 파일 앞 바이트로 형식 판별, 측정에 쓰면 바로·안 쓰면 7일 뒤 삭제, 회원당 하루 20장)
 - 측정 `POST /api/measurements`, `GET /api/measurements/{id}`, `GET /api/measurements` (본인 것만)
 - A4 원근 보정: 네 모서리 → 호모그래피(순수 Java, OpenCV 없음). 종이 모서리 시작점·방향 무관
 - 측정 화면 `/measure.html`: 빌드 도구 없는 HTML+JS, 돋보기, 사진을 브라우저에서 1600px로 줄여 올림(EXIF 위치정보 제거)
