@@ -70,6 +70,15 @@ async function load(foot, file) {
   redraw(foot);
 }
 
+// 측정이 끝나면 아래 고정 버튼을 결과 보기로 바꾼다. 점이나 설문을 바꾸면 다시 측정하기로 돌아간다.
+function setMeasured(id) {
+  const link = document.getElementById('toResult');
+  if (id) link.href = `/result.html?m=${id}`;
+  link.hidden = !id;
+  document.getElementById('submit').hidden = !!id;
+}
+document.getElementById('survey')?.addEventListener('input', () => setMeasured(null));
+
 function redraw(foot) {
   const ctx = foot.canvas.getContext('2d');
   ctx.drawImage(foot.img, 0, 0);
@@ -88,6 +97,7 @@ function redraw(foot) {
     ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
   });
   const n = foot.points.length;
+  setMeasured(null);
   foot.stepEl.textContent = n < STEPS.length ? `${n + 1}/${STEPS.length} · ${STEPS[n][1]}을(를) 눌러 주세요` : '점 찍기 완료';
   updateSubmit();
 }
@@ -167,7 +177,7 @@ function showResult(m) {
       <tr><td>오른발 길이</td><td><b>${m.rightLengthMm} mm</b></td></tr>
       <tr><td>볼 너비</td><td><b>${m.ballWidthMm} mm</b></td></tr>
     </table>
-    <p class="muted">신발은 더 긴 발(${longer} mm) 기준으로 고릅니다.</p>
-    <a class="btn block" href="/result.html?m=${m.id}">나에게 맞는 러닝화 보기</a></div>`;
+    <p class="muted">신발은 더 긴 발(${longer} mm) 기준으로 고릅니다.</p></div>`;
+  setMeasured(m.id);
   document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
 }
