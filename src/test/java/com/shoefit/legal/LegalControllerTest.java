@@ -5,6 +5,8 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.nio.charset.StandardCharsets;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -21,11 +23,11 @@ class LegalControllerTest {
     @Autowired MockMvc mvc;
 
     @Test void 처리방침_화면이_로그인_없이_열리고_인라인_스크립트가_없다() throws Exception {
-        String html = mvc.perform(get("/privacy.html"))
+        // 정적 파일 응답에는 문자셋이 없어 MockMvc가 ISO-8859-1로 읽으므로 UTF-8로 직접 푼다.
+        String html = new String(mvc.perform(get("/privacy.html"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("개인정보 처리방침")))
-                .andExpect(content().string(containsString("7일 뒤 자동으로 지웁니다")))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
+        assertThat(html).contains("개인정보 처리방침", "7일 뒤 자동으로 지웁니다");
         assertThat(html).doesNotContainPattern("<script(?![^>]*\\bsrc=)[^>]*>");
         mvc.perform(get("/privacy.js")).andExpect(status().isOk());
     }
