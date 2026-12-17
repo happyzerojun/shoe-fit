@@ -1,13 +1,9 @@
 package com.shoefit.payment;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Component;
-
 /**
  * 사업자등록 전 기본값. 실제 돈이 오가지 않는다. "mock_" 로 시작하는 paymentKey 만 승인한다.
+ * PaymentGatewayConfig 가 PAYMENT_MODE=mock 일 때 만든다.
  */
-@Component
-@ConditionalOnProperty(name = "shoefit.payment.mode", havingValue = "mock", matchIfMissing = true)
 public class MockPaymentGateway implements PaymentGateway {
 
     @Override

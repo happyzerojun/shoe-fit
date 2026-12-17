@@ -71,7 +71,7 @@ public class PaymentService {
             throw new BusinessException("AMOUNT_MISMATCH", "결제 금액이 맞지 않아요.");
         }
 
-        gateway.confirm(paymentKey, orderId, amount);   // 트랜잭션 밖
+        gateway.confirm(paymentKey, orderId, payment.getAmount());   // 트랜잭션 밖. PG 에는 서버에 저장한 금액을 보낸다
 
         try {
             tx.executeWithoutResult(s -> {

@@ -57,6 +57,7 @@ shoefit:
     max-per-day: ${MEASUREMENT_MAX_PER_DAY:20}
   payment:
     # mock: 돈이 오가지 않는 목업(기본). toss: 토스 테스트 키(test_)로 실제 결제창. 사업자등록 전 라이브 키 금지.
+    # 정확히 mock 또는 toss 만 받는다. 다른 값이면 서버가 뜨지 않는다(조용히 mock 으로 떨어지지 않게).
     mode: ${PAYMENT_MODE:mock}
     toss:
       client-key: ${TOSS_CLIENT_KEY:}
