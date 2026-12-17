@@ -3,6 +3,7 @@ package com.shoefit.member;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
@@ -16,31 +17,27 @@ import org.springframework.web.bind.annotation.RestController;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 공개 데모용 게스트 체험. 누르는 사람마다 새 회원을 하나 만들어 세션에 로그인시킨다.
  * dev 로그인과 달리 닉네임으로 남의 계정에 들어갈 수 없다(매번 무작위 ID).
- * shoefit.guest-login.enabled=true 일 때만 동작. 무료 서버의 메모리 DB 가 차지 않게 프로세스당 생성 수를 제한한다.
+ * shoefit.guest-login.enabled=true 일 때만 동작. 무료 서버의 메모리 DB 가 차지 않게 시간당·IP당 생성 수를 제한한다
+ * (GuestAccountService). 첫 화면이 링크로 부르므로 GET 이다. 남의 브라우저를 새 게스트로 로그인시키는 것(로그인 CSRF)
+ * 말고는 해가 없고, 생성 수는 서버가 막는다.
  */
 @RestController
 public class GuestLoginController {
 
-    private final MemberService memberService;
+    private final GuestAccountService guestAccountService;
     private final boolean enabled;
     private final boolean kakaoConfigured;
-    private final int maxGuests;
-    private final AtomicInteger created = new AtomicInteger();
     private final HttpSessionSecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
 
-    public GuestLoginController(MemberService memberService,
+    public GuestLoginController(GuestAccountService guestAccountService,
                                 @Value("${shoefit.guest-login.enabled:false}") boolean enabled,
-                                @Value("${shoefit.guest-login.max-per-process:500}") int maxGuests,
                                 @Value("${spring.security.oauth2.client.registration.kakao.client-id:local-dev}") String kakaoClientId) {
-        this.memberService = memberService;
+        this.guestAccountService = guestAccountService;
         this.enabled = enabled;
-        this.maxGuests = maxGuests;
         this.kakaoConfigured = !kakaoClientId.isBlank() && !"local-dev".equals(kakaoClientId);
     }
 
@@ -56,11 +53,14 @@ public class GuestLoginController {
             response.sendError(HttpStatus.NOT_FOUND.value());
             return;
         }
-        if (created.incrementAndGet() > maxGuests) {
-            response.sendError(HttpStatus.SERVICE_UNAVAILABLE.value(), "체험 인원이 가득 찼어요. 잠시 뒤 다시 시도해 주세요.");
+        GuestAccountService.Result result = guestAccountService.create(request.getRemoteAddr());
+        if (result.member() == null) {
+            response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(result.retryAfterSeconds()));
+            response.sendError(result.full() ? HttpStatus.SERVICE_UNAVAILABLE.value() : HttpStatus.TOO_MANY_REQUESTS.value(),
+                    "체험 인원이 가득 찼어요. 잠시 뒤 다시 시도해 주세요.");
             return;
         }
-        Member member = memberService.loginWithKakao("guest-" + UUID.randomUUID(), "체험 사용자");
+        Member member = result.member();
         var user = new DefaultOAuth2User(
                 List.of(new SimpleGrantedAuthority("ROLE_" + member.getRole().name())),
                 Map.of("memberId", member.getId(), "nickname", member.getNickname()), "memberId");

@@ -48,6 +48,11 @@ shoefit:
   guest-login:
     # 공개 데모(무료 호스팅)에서만 켠다. 누를 때마다 새 체험 계정이 생긴다.
     enabled: ${GUEST_LOGIN_ENABLED:false}
+    # 최근 1시간 동안 만들 수 있는 게스트 수(전체)와 IP 하나당 수. 넘으면 503/429.
+    max-per-hour: ${GUEST_MAX_PER_HOUR:60}
+    max-per-ip-per-hour: ${GUEST_MAX_PER_IP_PER_HOUR:5}
+    # 이 시간이 지난 게스트 계정과 기록은 매시 지운다(메모리 DB 보호).
+    retention-hours: ${GUEST_RETENTION_HOURS:6}
   affiliate:
     # 제휴 가입 후 파트너스 링크 형식으로 교체. {query} 자리에 "브랜드 모델 사이즈" 가 들어간다.
     url-template: ${AFFILIATE_URL_TEMPLATE:https://www.coupang.com/np/search?q={query}}

@@ -6,6 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+
 /**
  * 카카오 로그인 시 회원을 찾거나 만든다.
  *
@@ -19,6 +22,7 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
     private final TransactionTemplate transactionTemplate;
+    private final Clock clock;
 
     public Member loginWithKakao(String kakaoId, String nickname) {
         return memberRepository.findByKakaoId(kakaoId)
@@ -29,7 +33,7 @@ public class MemberService {
     private Member createOrFetch(String kakaoId, String nickname) {
         try {
             return transactionTemplate.execute(status ->
-                    memberRepository.saveAndFlush(Member.ofKakao(kakaoId, safeNickname(nickname))));
+                    memberRepository.saveAndFlush(Member.ofKakao(kakaoId, safeNickname(nickname), LocalDateTime.now(clock))));
         } catch (DataIntegrityViolationException duplicate) {
             return memberRepository.findByKakaoId(kakaoId).orElseThrow(() -> duplicate);
         }

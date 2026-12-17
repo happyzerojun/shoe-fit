@@ -33,15 +33,16 @@ public class Member {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    private Member(String kakaoId, String nickname) {
+    private Member(String kakaoId, String nickname, LocalDateTime now) {
         this.kakaoId = kakaoId;
         this.nickname = nickname;
         this.role = Role.USER;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = now;
     }
 
-    public static Member ofKakao(String kakaoId, String nickname) {
-        return new Member(kakaoId, nickname);
+    /** 생성 시각은 주입한 Clock 기준(Asia/Seoul). 게스트 시간당 생성 수를 같은 기준으로 센다. */
+    public static Member ofKakao(String kakaoId, String nickname, LocalDateTime now) {
+        return new Member(kakaoId, nickname, now);
     }
 
     public void updateNickname(String nickname) {
