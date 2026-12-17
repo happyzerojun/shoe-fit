@@ -1,0 +1,17 @@
+{
+  "name": "슈핏: 집에서 재는 러닝화 사이즈",
+  "short_name": "슈핏",
+  "description": "A4 용지 한 장과 휴대폰으로 발을 재고 러닝화 사이즈를 추천받아요.",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f6f7",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
