@@ -35,7 +35,7 @@ https://github.com/user-attachments/assets/1ce878bb-4bc5-4e8a-9cb8-5311993f3d02
 
 **GIF**
 
-`./gradlew bootRun --args='--shoefit.dev-login.enabled=true'`로 띄운 앱을 자동으로 조작해 녹화했어요. 발 사진은 **녹화용으로 만든 합성 이미지**(A4 종이 위 발 모양)예요. 왼발·오른발 사진 업로드 → 종이 모서리 4개와 발 끝·볼 점 찍기 → 설문 → 측정(263.5mm) → 추천 1개 무료 → 모의 결제 후 10개 순서예요. 영상: [docs/demo/demo.mp4](docs/demo/demo.mp4)
+`./gradlew bootRun --args='--spring.profiles.active=local --shoefit.dev-login.enabled=true'`로 띄운 앱을 자동으로 조작해 녹화했어요. 발 사진은 **녹화용으로 만든 합성 이미지**(A4 종이 위 발 모양)예요. 왼발·오른발 사진 업로드 → 종이 모서리 4개와 발 끝·볼 점 찍기 → 설문 → 측정(263.5mm) → 추천 1개 무료 → 모의 결제 후 10개 순서예요. 영상: [docs/demo/demo.mp4](docs/demo/demo.mp4)
 
 <img src="docs/demo/demo.gif" width="360" alt="shoe-fit 시연"/>
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/1ce878bb-4bc5-4e8a-9cb8-5311993f3d02
 
 ## 실행 (맥·윈도우 공통, Java 21만 있으면 됨)
 ```bash
-# 카카오 키 없이 화면 확인 (로컬 전용 가짜 로그인)
-./gradlew bootRun --args='--shoefit.dev-login.enabled=true'      # 맥
-gradlew.bat bootRun --args="--shoefit.dev-login.enabled=true"     # 윈도우
+# 카카오 키 없이 화면 확인 (로컬 전용 가짜 로그인, local 프로필 + 설정 둘 다 있어야 켜짐)
+./gradlew bootRun --args='--spring.profiles.active=local --shoefit.dev-login.enabled=true'      # 맥
+gradlew.bat bootRun --args="--spring.profiles.active=local --shoefit.dev-login.enabled=true"     # 윈도우
 # → http://localhost:8080/dev/login?nickname=영준  →  측정 화면으로 이동
 
 # 카카오 로그인

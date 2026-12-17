@@ -83,10 +83,11 @@ shoefit:
 
 ---
 # 로컬 기본값: H2 를 MySQL 모드로 띄운다. 운영은 prod 프로필 + 환경 변수.
+# local 프로필(개발용 가짜 로그인을 켤 때)도 같은 메모리 DB 를 쓴다.
 spring:
   config:
     activate:
-      on-profile: default
+      on-profile: default | local
   datasource:
     url: jdbc:h2:mem:shoefit;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
