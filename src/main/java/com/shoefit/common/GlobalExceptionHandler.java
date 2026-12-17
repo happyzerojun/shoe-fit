@@ -1,5 +1,6 @@
 package com.shoefit.common;
 
+import com.shoefit.config.BodySizeLimitFilter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -21,6 +22,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> unreadable(HttpMessageNotReadableException e) {
+        // chunked 요청이 본문 한도를 넘으면 BodySizeLimitFilter 가 읽는 중에 던진 예외가 원인으로 들어온다.
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof BodySizeLimitFilter.BodyTooLargeException) {
+                return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(new ErrorResponse("BODY_TOO_LARGE", "요청이 너무 커요."));
+            }
+        }
         return ResponseEntity.badRequest().body(new ErrorResponse("BAD_JSON", "요청 형식이 올바르지 않아요."));
     }
 
