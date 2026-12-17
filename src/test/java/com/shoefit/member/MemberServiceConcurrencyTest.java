@@ -49,4 +49,11 @@ class MemberServiceConcurrencyTest {
         memberService.loginWithKakao("kakao-nick", "바뀐닉");
         assertThat(memberService.get(id).getNickname()).isEqualTo("바뀐닉");
     }
+
+    @Test
+    void 다시_로그인할_때_닉네임이_50자를_넘어도_잘라서_저장한다() {
+        Long id = memberService.loginWithKakao("kakao-long-nick", "짧은닉").getId();
+        memberService.loginWithKakao("kakao-long-nick", "가".repeat(80));
+        assertThat(memberService.get(id).getNickname()).hasSize(50);
+    }
 }

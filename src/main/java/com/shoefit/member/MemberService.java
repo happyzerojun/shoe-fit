@@ -57,6 +57,6 @@ public class MemberService {
 
     private static String safeNickname(String nickname) {
         if (nickname == null || nickname.isBlank()) return "러너";
-        return nickname.length() > 50 ? nickname.substring(0, 50) : nickname;
+        return nickname.length() > Member.NICKNAME_MAX ? nickname.substring(0, Member.NICKNAME_MAX) : nickname;
     }
 }
