@@ -40,6 +40,8 @@ tasks.named('test') {
     maxHeapSize = '768m'
     jvmArgs '-Dfile.encoding=UTF-8'
     systemProperty 'shoefit.photo.dir', layout.buildDirectory.dir('test-photos').get().asFile.path
+    // 한 테스트가 1분 안에 같은 회원으로 수십 번 부르므로 요청 수 제한은 끈다. 제한 자체는 RateLimitFilterTest 가 켜서 본다.
+    systemProperty 'shoefit.rate-limit.enabled', 'false'
 }
 
 tasks.named('bootRun') {

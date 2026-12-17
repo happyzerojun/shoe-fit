@@ -51,7 +51,7 @@ public final class FixedWindowRateLimiter {
     }
 
     public record Result(boolean allowed, long retryAfterSeconds) {
-        static final Result ALLOWED = new Result(true, 0);
+        public static final Result ALLOWED = new Result(true, 0);
 
         static Result denied(long retryAfterSeconds) {
             return new Result(false, retryAfterSeconds);

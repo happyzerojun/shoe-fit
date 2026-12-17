@@ -53,6 +53,13 @@ shoefit:
     max-per-ip-per-hour: ${GUEST_MAX_PER_IP_PER_HOUR:5}
     # 이 시간이 지난 게스트 계정과 기록은 매시 지운다(메모리 DB 보호).
     retention-hours: ${GUEST_RETENTION_HOURS:6}
+  rate-limit:
+    # 서버 메모리에서 분당 요청 수를 센다(재시작하면 초기화). 넘으면 429.
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    api-per-minute: 120          # /api 회원(없으면 IP)당
+    writes-per-minute: 30        # /api 쓰기(POST 등)
+    auth-per-minute: 20          # /guest /oauth2 /login /r IP당
+    anonymous-global-per-minute: 300   # 로그인 안 한 요청 전체 합
   affiliate:
     # 제휴 가입 후 파트너스 링크 형식으로 교체. {query} 자리에 "브랜드 모델 사이즈" 가 들어간다.
     url-template: ${AFFILIATE_URL_TEMPLATE:https://www.coupang.com/np/search?q={query}}
