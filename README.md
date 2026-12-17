@@ -20,7 +20,7 @@
 | 구분 | 기술 |
 |---|---|
 | **Backend** | ![Java 21](https://img.shields.io/badge/Java_21-007396?style=flat&logo=openjdk&logoColor=white) ![Spring Boot 3.4](https://img.shields.io/badge/Spring_Boot_3.4-6DB33F?style=flat&logo=springboot&logoColor=white) ![Spring Security OAuth2](https://img.shields.io/badge/Spring_Security_OAuth2-6DB33F?style=flat&logo=springsecurity&logoColor=white) ![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=flat&logo=spring&logoColor=white) ![Flyway](https://img.shields.io/badge/Flyway-CC0200?style=flat&logo=flyway&logoColor=white) ![Gradle](https://img.shields.io/badge/Gradle-02303A?style=flat&logo=gradle&logoColor=white) |
-| **Database** | ![H2](https://img.shields.io/badge/H2-09476B?style=flat&logo=h2database&logoColor=white) ![MySQL](https://img.shields.io/badge/MySQL_운영-4479A1?style=flat&logo=mysql&logoColor=white) |
+| **Database** | ![H2](https://img.shields.io/badge/H2-09476B?style=flat&logo=h2database&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL_운영(Neon)-4169E1?style=flat&logo=postgresql&logoColor=white) |
 | **External** | ![Kakao Login](https://img.shields.io/badge/카카오_로그인-FFCD00?style=flat&logo=kakao&logoColor=black) ![Toss Payments](https://img.shields.io/badge/토스페이먼츠_테스트-0064FF?style=flat&logo=toss&logoColor=white) |
 | **Frontend** | ![HTML_CSS_JS](https://img.shields.io/badge/HTML_CSS_JS-E34F26?style=flat&logo=html5&logoColor=white) (빌드 도구 없음, Canvas로 점 찍기·돋보기) |
 | **Infra / CI** | ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white) ![Render](https://img.shields.io/badge/Render-46E3B7?style=flat&logo=render&logoColor=black) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat&logo=githubactions&logoColor=white) |
@@ -84,7 +84,7 @@ export KAKAO_CLIENT_ID=<카카오 REST API 키>
 ## 무료 배포 (Render, 데모 전용)
 - `render.yaml` + `Dockerfile`. Render에서 GitHub 저장소 주소로 Blueprint를 만들면 끝(배포 주소: https://shoe-fit.onrender.com). 로컬 개발엔 Docker를 쓰지 않는다.
 - 게스트 체험(`GUEST_LOGIN_ENABLED=true`): 누를 때마다 새 체험 계정. 카카오 키 없이 전 과정을 써 볼 수 있다. 최근 1시간 60명·IP당 5명 상한, 6시간 지난 게스트 기록은 자동 삭제.
-- DB는 H2 메모리라 서버가 쉬거나(15분 무요청) 재배포되면 기록이 지워진다. 결제는 모의 결제.
+- DB는 Neon 무료 Postgres라 재배포·재시작에도 기록이 남는다(카드 없는 무료 플랜, 한도를 넘으면 청구 없이 멈춤). 결제는 모의 결제.
 - JVM: 힙 256MB, SerialGC. 실측 RSS 약 284MB(로컬 리눅스)라 512MB 인스턴스에 들어간다(인스턴스 메모리는 가정).
 - 요청 수 제한, 하루 사용 한도, 장애 대응, 요금 0원 유지 방법: [docs/운영-장애대응.md](docs/운영-장애대응.md)
 

@@ -1,4 +1,4 @@
-# Render 블루프린트: 무료 웹 서비스 1개. DB 는 앱 안의 H2 메모리라 서버가 쉬거나 재배포되면 기록이 지워진다(데모 전용).
+# Render 블루프린트: 무료 웹 서비스 1개. DB 는 Neon 무료 Postgres(카드 없음, 한도를 넘으면 청구 없이 멈춤).
 services:
   - type: web
     name: shoe-fit
@@ -12,3 +12,12 @@ services:
         value: "true"
       - key: PAYMENT_MODE
         value: mock
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # 값은 저장소에 두지 않고 대시보드에서 넣는다.
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false

@@ -25,12 +25,16 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-mysql'
+    implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'com.mysql:mysql-connector-j'
+    runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'com.h2database:h2'
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
+    // 운영 DB(Postgres)와 같은 종류로 마이그레이션·엔티티 검증을 돌린다. 실제 Postgres 바이너리를 내려받아 띄운다.
+    testImplementation 'io.zonky.test:embedded-postgres:2.1.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
