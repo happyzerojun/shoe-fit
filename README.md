@@ -71,7 +71,7 @@ export KAKAO_CLIENT_ID=<카카오 REST API 키>
 # → http://localhost:8080
 ```
 카카오 디벨로퍼스 → 카카오 로그인 → Redirect URI에 `http://localhost:8080/login/oauth2/code/kakao` 등록, 동의항목에서 닉네임 켜기.
-- 가짜 로그인은 `shoefit.dev-login.enabled=true` 일 때만 켜진다. 운영에서는 절대 켜지 않는다.
+- 가짜 로그인은 `local` 프로필이면서 `shoefit.dev-login.enabled=true` 일 때만 켜진다. 배포(기본 프로필)에서는 설정을 켜도 열리지 않는다.
 - 휴대폰으로 시험하려면 같은 와이파이에서 `http://<노트북 IP>:8080` (카메라 촬영은 https 가 아니어도 파일 선택으로 동작).
 
 ### 저사양(윈도우 8GB) 메모
@@ -83,9 +83,10 @@ export KAKAO_CLIENT_ID=<카카오 REST API 키>
 
 ## 무료 배포 (Render, 데모 전용)
 - `render.yaml` + `Dockerfile`. Render에서 GitHub 저장소 주소로 Blueprint를 만들면 끝(배포 주소: https://shoe-fit.onrender.com). 로컬 개발엔 Docker를 쓰지 않는다.
-- 게스트 체험(`GUEST_LOGIN_ENABLED=true`): 누를 때마다 새 체험 계정. 카카오 키 없이 전 과정을 써 볼 수 있다. 프로세스당 500명 상한.
+- 게스트 체험(`GUEST_LOGIN_ENABLED=true`): 누를 때마다 새 체험 계정. 카카오 키 없이 전 과정을 써 볼 수 있다. 최근 1시간 60명·IP당 5명 상한, 6시간 지난 게스트 기록은 자동 삭제.
 - DB는 H2 메모리라 서버가 쉬거나(15분 무요청) 재배포되면 기록이 지워진다. 결제는 모의 결제.
 - JVM: 힙 256MB, SerialGC. 실측 RSS 약 284MB(로컬 리눅스)라 512MB 인스턴스에 들어간다(인스턴스 메모리는 가정).
+- 요청 수 제한, 하루 사용 한도, 장애 대응, 요금 0원 유지 방법: [docs/운영-장애대응.md](docs/운영-장애대응.md)
 
 ## 테스트
 ```bash
