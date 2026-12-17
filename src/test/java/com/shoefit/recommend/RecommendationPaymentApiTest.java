@@ -142,12 +142,32 @@ class RecommendationPaymentApiTest {
     void 유료_추천_링크는_결제_전엔_열리지_않고_무료_링크는_클릭이_기록된다() throws Exception {
         JsonNode recs = call(get(recsUrl()).with(as(me)));
         long freeId = recs.get("items").get(0).get("id").asLong();
-        long before = clicks.count();
-        mvc.perform(get("/r/" + freeId))
+        long before = clicks.countByRecommendationId(freeId);
+        mvc.perform(get("/r/" + freeId).with(as(me)))
                 .andExpect(status().isFound())
                 .andExpect(header().string("Location", org.hamcrest.Matchers.startsWith("https://www.coupang.com/np/search?q=")));
-        assertThat(clicks.count()).isEqualTo(before + 1);
-        mvc.perform(get("/r/" + (freeId + 1))).andExpect(status().isNotFound());
+        assertThat(clicks.countByRecommendationId(freeId)).isEqualTo(before + 1);
+        mvc.perform(get("/r/" + (freeId + 1)).with(as(me))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void 구매_링크는_로그인해야_열리고_남의_추천은_404() throws Exception {
+        long freeId = call(get(recsUrl()).with(as(me))).get("items").get(0).get("id").asLong();
+        // 로그인 안 한 브라우저는 쇼핑몰이 아니라 로그인으로 돌린다.
+        mvc.perform(get("/r/" + freeId).accept(MediaType.TEXT_HTML))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("coupang"))));
+        mvc.perform(get("/r/" + freeId).with(as(other))).andExpect(status().isNotFound());
+        assertThat(clicks.countByRecommendationId(freeId)).isZero();
+    }
+
+    @Test
+    void 같은_구매_링크를_연타해도_10분에_클릭은_1건만_남는다() throws Exception {
+        long freeId = call(get(recsUrl()).with(as(me))).get("items").get(0).get("id").asLong();
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(get("/r/" + freeId).with(as(me))).andExpect(status().isFound());
+        }
+        assertThat(clicks.countByRecommendationId(freeId)).isEqualTo(1);
     }
 
     @Test
