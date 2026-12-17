@@ -19,14 +19,13 @@ async function load() {
   const data = await api(`/api/measurements/${encodeURIComponent(measurementId)}/recommendations`);
   document.getElementById('items').innerHTML = data.items.map(item => `
     <div class="card">
-      <p class="muted">${item.rank}순위 · ${CATEGORY[item.category] || ''}</p>
-      <p class="step">${esc(item.brand)} ${esc(item.name)} <b>${item.sizeMm}mm${item.wide ? ' 와이드(2E)' : ''}</b></p>
+      <span class="rank">${item.rank}순위${CATEGORY[item.category] ? ' · ' + CATEGORY[item.category] : ''}</span>
+      <p class="step">${esc(item.brand)} ${esc(item.name)}</p>
+      <p class="size">${item.sizeMm}mm${item.wide ? ' 와이드(2E)' : ''}</p>
       <p class="muted">${esc(item.reason)}</p>
-      <div class="row">
-        <a class="btn" href="${item.buyUrl}" target="_blank" rel="noopener">최저가 찾기</a>
-      </div>
+      <a class="btn block secondary" href="${item.buyUrl}" target="_blank" rel="noopener">최저가 찾기</a>
       <p class="muted">사서 신어 보셨나요?</p>
-      <div class="row">
+      <div class="fb">
         <button class="btn secondary" data-fb="${item.id}" data-v="TOO_SMALL">작아요</button>
         <button class="btn secondary" data-fb="${item.id}" data-v="FIT">딱 맞아요</button>
         <button class="btn secondary" data-fb="${item.id}" data-v="TOO_LARGE">커요</button>

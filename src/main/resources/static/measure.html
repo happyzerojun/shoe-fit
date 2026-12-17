@@ -2,13 +2,22 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>발 재기</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="슈핏">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/app.css">
+<title>발 재기 | 슈핏</title>
 </head>
 <body>
+<div class="app">
+<header class="appbar"><a class="icon-btn" href="/" aria-label="처음으로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><h1 class="title">발 재기</h1><span class="spacer"></span></header>
 <main>
-  <h1>발 재기</h1>
   <div class="card">
     <p class="step">찍는 법</p>
     <ol class="muted">
@@ -52,9 +61,10 @@
   </div>
 
   <p id="error" class="error"></p>
-  <button id="submit" class="btn" disabled>측정하기</button>
   <div id="result"></div>
 </main>
+<div class="bottombar"><button id="submit" class="btn block" disabled>측정하기</button></div>
+</div>
 <script src="/measure.js"></script>
 </body>
 </html>

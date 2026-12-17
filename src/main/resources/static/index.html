@@ -2,29 +2,50 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>발 사이즈 진단</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="슈핏">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/app.css">
+<title>슈핏: 집에서 재는 러닝화 사이즈</title>
 </head>
 <body>
-<main>
-  <h1>집에서 재는 러닝화 사이즈</h1>
-  <p>A4 용지 한 장과 휴대폰이면 됩니다. 발 사진 2장으로 브랜드·모델별 사이즈를 알려 드려요.</p>
-  <div id="auth">확인 중…</div>
-</main>
+<div class="app">
+  <header class="appbar"><p class="brand">슈핏</p></header>
+  <main>
+    <h1>러닝화 사이즈,<br>집에서 3분이면 재요</h1>
+    <p class="lead">A4 용지 한 장과 휴대폰이면 됩니다. 발 사진 2장으로 브랜드·모델별 사이즈를 알려 드려요.</p>
+    <div class="card">
+      <ol class="steps">
+        <li><span><b>A4 위에 발 올리고 찍기</b><span class="muted">왼발, 오른발 한 장씩</span></span></li>
+        <li><span><b>종이 모서리와 발끝에 점 찍기</b><span class="muted">종이 크기로 발 길이와 발볼을 계산해요</span></span></li>
+        <li><span><b>모델별 사이즈 받기</b><span class="muted">발 길이와 발볼에 맞춰 추천해요</span></span></li>
+      </ol>
+    </div>
+    <p id="authNote" class="muted"></p>
+  </main>
+  <div class="bottombar" id="auth"><p class="muted">확인 중…</p></div>
+</div>
 <script>
 fetch('/api/me', {credentials: 'same-origin'}).then(async r => {
   const el = document.getElementById('auth');
+  const note = document.getElementById('authNote');
   if (r.ok) {
     const me = await r.json();
-    el.innerHTML = '<p>' + me.nickname.replace(/[<>&]/g, '') + '님, 반가워요.</p><a class="btn" href="/measure.html">발 재러 가기</a>';
+    note.textContent = me.nickname.replace(/[<>&]/g, '') + '님, 반가워요.';
+    el.innerHTML = '<a class="btn block" href="/measure.html">발 재러 가기</a>';
   } else {
     const opt = await fetch('/auth/options').then(o => o.json()).catch(() => ({ kakao: true }));
     let html = '';
-    if (opt.kakao) html += '<a class="btn kakao" href="/oauth2/authorization/kakao">카카오로 시작하기</a> ';
-    if (opt.guest) html += '<a class="btn" href="/guest/login">로그인 없이 체험하기</a>'
-      + '<p class="muted">체험용 데모예요. 결제는 테스트라 돈이 나가지 않고, 서버가 쉬면 기록이 지워져요.</p>';
-    el.innerHTML = html || '<p>지금은 로그인할 수 없어요.</p>';
+    if (opt.guest) html += '<a class="btn block" href="/guest/login">로그인 없이 체험하기</a>';
+    if (opt.kakao) html += '<a class="btn block kakao" href="/oauth2/authorization/kakao">카카오로 시작하기</a>';
+    if (opt.guest) note.textContent = '체험용 데모예요. 결제는 테스트라 돈이 나가지 않고, 서버가 쉬면 기록이 지워져요.';
+    el.innerHTML = html || '<p class="muted">지금은 로그인할 수 없어요.</p>';
   }
 });
 </script>

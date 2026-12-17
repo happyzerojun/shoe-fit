@@ -16,7 +16,7 @@ function makeFoot(id, title) {
   root.innerHTML = `
     <h2>${title}</h2>
     <div class="card">
-      <input type="file" accept="image/*" capture="environment">
+      <label class="file"><input type="file" accept="image/*" capture="environment" aria-label="${title} 사진"><span class="btn soft">${title} 사진 찍기</span></label>
       <div class="stage" hidden>
         <p class="step"></p>
         <canvas class="photo"></canvas>
@@ -65,6 +65,7 @@ async function load(foot, file) {
   foot.blob = await new Promise(res => off.toBlob(res, 'image/jpeg', 0.9));
   foot.points = [];
   foot.stage.hidden = false;
+  foot.root.querySelector('.file .btn').textContent = `${foot.title} 사진 다시 찍기`;
   setError('');
   redraw(foot);
 }
@@ -167,6 +168,6 @@ function showResult(m) {
       <tr><td>볼 너비</td><td><b>${m.ballWidthMm} mm</b></td></tr>
     </table>
     <p class="muted">신발은 더 긴 발(${longer} mm) 기준으로 고릅니다.</p>
-    <a class="btn" href="/result.html?m=${m.id}">나에게 맞는 러닝화 보기</a></div>`;
+    <a class="btn block" href="/result.html?m=${m.id}">나에게 맞는 러닝화 보기</a></div>`;
   document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
 }
