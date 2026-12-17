@@ -46,4 +46,6 @@ tasks.named('test') {
 
 tasks.named('bootRun') {
     jvmArgs = ['-Xms128m', '-Xmx512m']
+    // 로컬은 http 라 Secure 쿠키를 쓰면 휴대폰(같은 와이파이 IP)·사파리에서 로그인이 안 된다. 배포는 기본값 true.
+    environment 'COOKIE_SECURE', System.getenv('COOKIE_SECURE') ?: 'false'
 }

@@ -1,5 +1,15 @@
 server:
   port: ${PORT:8080}
+  # Render 등 프록시 뒤에서 X-Forwarded-Proto/For 를 믿어 https·원래 주소를 알아낸다(HSTS, 카카오 redirect-uri 가 https 로).
+  # 주의: X-Forwarded-For 첫 값은 사용자가 위조할 수 있다. IP 별 제한은 보조이고 전체 상한(rate-limit)이 따로 있다.
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        # 배포(https)에서는 반드시 true. http://localhost 로 개발할 때만 COOKIE_SECURE=false.
+        secure: ${COOKIE_SECURE:true}
+        http-only: true
+        same-site: lax
 
 spring:
   application:
@@ -92,10 +102,3 @@ spring:
     password: ${DB_PASSWORD}
     hikari:
       maximum-pool-size: 10
-server:
-  forward-headers-strategy: framework
-  servlet:
-    session:
-      cookie:
-        secure: true
-        same-site: lax
