@@ -31,7 +31,7 @@
   <section id="right"></section>
 
   <h2>몇 가지만 물어볼게요</h2>
-  <div class="card">
+  <div class="card" id="survey">
     <label for="usualSize">평소 운동화 사이즈(mm)</label>
     <input id="usualSize" type="number" min="200" max="320" step="5" value="260">
     <label for="shoeType">찾는 신발</label>
@@ -63,7 +63,10 @@
   <p id="error" class="error"></p>
   <div id="result"></div>
 </main>
-<div class="bottombar"><button id="submit" class="btn block" disabled>측정하기</button></div>
+<div class="bottombar">
+  <button id="submit" class="btn block" disabled>측정하기</button>
+  <a id="toResult" class="btn block" hidden>나에게 맞는 러닝화 보기</a>
+</div>
 </div>
 <script src="/measure.js"></script>
 </body>

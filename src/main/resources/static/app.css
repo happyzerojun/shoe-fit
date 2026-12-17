@@ -1,4 +1,6 @@
 /* 휴대폰 앱 화면 기준 레이아웃. 폭 480px 안에서 그리고, PC에서는 가운데 폰 크기 틀로 보여 준다. */
+[hidden] { display: none !important; }
+
 :root {
   --fg:#18181b; --muted:#52525b; --bg:#f6f6f7; --card:#fff; --line:#e4e4e7;
   --accent:#0a66f5; --accent-soft:#e8f0fe; --warn:#e5322d;
