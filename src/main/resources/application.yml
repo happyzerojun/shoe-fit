@@ -77,6 +77,10 @@ shoefit:
     writes-per-minute: 30        # /api 쓰기(POST 등)
     auth-per-minute: 20          # /guest /oauth2 /login /r IP당
     anonymous-global-per-minute: 300   # 로그인 안 한 요청 전체 합
+  contact: ${SHOEFIT_CONTACT:}       # 개인정보 처리방침의 문의 메일. 저장소에 적지 않고 환경 변수로만 넣는다
+  android:                           # 원스토어용 안드로이드 앱 확인 파일(/.well-known/assetlinks.json)
+    package-name: ${ANDROID_PACKAGE_NAME:}
+    cert-sha256: ${ANDROID_CERT_SHA256:}   # 서명 지문(SHA-256), 여러 개면 쉼표
   affiliate:
     # 제휴 가입 후 파트너스 링크 형식으로 교체. {query} 자리에 "브랜드 모델 사이즈" 가 들어간다.
     url-template: ${AFFILIATE_URL_TEMPLATE:https://www.coupang.com/np/search?q={query}}
