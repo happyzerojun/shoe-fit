@@ -26,9 +26,18 @@
     <p id="mockNote" class="muted" hidden>지금은 테스트 결제예요. 실제로 돈이 나가지 않아요.</p>
   </div>
   <p id="error" class="error"></p>
+  <div id="installHint" class="card install-hint" hidden>
+    <p class="step">다음에도 바로 열 수 있게 해 둘까요?</p>
+    <p class="muted">홈 화면에 추가하면 주소창 없이 앱처럼 열려요.</p>
+    <div class="row">
+      <button type="button" class="btn soft" data-install-guide>영상으로 보기</button>
+      <button type="button" class="btn secondary" id="installHintClose">닫기</button>
+    </div>
+  </div>
   <p class="muted">구매 링크는 쇼핑몰 검색 결과로 연결돼요.</p>
 </main>
 </div>
 <script src="/result.js"></script>
+<script src="/install-hint.js"></script>
 </body>
 </html>
