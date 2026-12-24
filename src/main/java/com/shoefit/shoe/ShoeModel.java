@@ -47,5 +47,16 @@ public class ShoeModel {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    /** 추천 후보로 쓸지. 후속 모델이 나왔거나 한국 공식몰에 없거나 옛 측정법 수치면 false(기록은 남김). */
+    @Column(nullable = false)
+    private boolean active = true;
+
+    /** 한국 공식몰 판매 상태(2026-12-24 대조). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "kr_status", nullable = false, length = 20)
+    private KrStatus krStatus = KrStatus.UNKNOWN;
+
+    public enum KrStatus { ON_SALE, CLEARANCE, NOT_IN_KR, UNKNOWN }
+
     public enum Category { DAILY, CUSHION, STABILITY, TEMPO }
 }

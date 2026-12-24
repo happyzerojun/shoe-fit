@@ -19,10 +19,10 @@ class ApiSecurityTest {
     @Autowired MemberService memberService;
 
     @Test
-    void 신발_모델_목록은_로그인_없이_30개가_보인다() throws Exception {
+    void 신발_모델_목록은_로그인_없이_지금_쓰는_28개가_보인다() throws Exception {
         mvc.perform(get("/api/shoe-models"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(30));
+                .andExpect(jsonPath("$.length()").value(28));
     }
 
     @Test

@@ -43,7 +43,17 @@ final class AccuracyEvaluator {
 
     static Result run(String label, FootMeasurer measurer, SyntheticCapture.Condition c, int people, long seed,
                       double boundaryMarginMm, Sizing sizing) {
-        SyntheticCapture gen = new SyntheticCapture(seed);
+        return run(label, measurer, c, people, seed, boundaryMarginMm, sizing, SyntheticCapture.Extras.NONE);
+    }
+
+    static Result run(String label, FootMeasurer measurer, SyntheticCapture.Condition c, int people, long seed,
+                      double boundaryMarginMm, SyntheticCapture.Extras extras) {
+        return run(label, measurer, c, people, seed, boundaryMarginMm, LONGER, extras);
+    }
+
+    static Result run(String label, FootMeasurer measurer, SyntheticCapture.Condition c, int people, long seed,
+                      double boundaryMarginMm, Sizing sizing, SyntheticCapture.Extras extras) {
+        SyntheticCapture gen = new SyntheticCapture(seed, extras);
         double[] lenErr = new double[people], widErr = new double[people];
         int ok = 0, retake = 0, miss = 0, miss2 = 0, covered = 0, twoShown = 0;
         for (int i = 0; i < people; i++) {

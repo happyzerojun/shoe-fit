@@ -52,7 +52,7 @@ public class RecommendationService {
     public void generate(FootMeasurement m, SurveyAnswer s) {
         if (recommendationRepository.existsByMeasurementId(m.getId())) return;
         FitInput in = toInput(m, s);
-        List<FitCalculator.Scored> ranked = FitCalculator.rank(in, shoeModelRepository.findAll());
+        List<FitCalculator.Scored> ranked = FitCalculator.rank(in, shoeModelRepository.findByActiveTrue());
         for (int i = 0; i < Math.min(TOTAL, ranked.size()); i++) {
             FitCalculator.Scored r = ranked.get(i);
             recommendationRepository.save(new Recommendation(m.getId(), r.model().getId(), r.sizeMm(), i + 1,

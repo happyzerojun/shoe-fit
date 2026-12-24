@@ -33,6 +33,25 @@ final class SyntheticCapture {
         }
     }
 
+    /**
+     * 현실 요인(기본은 모두 꺼짐). 근거: docs/정확도-시험.md "가정값과 출처".
+     * realFeet: 사이즈코리아 5차 남녀 발길이·발너비 분포(남 253±11.4/101±5.1, 여 232±9.8/92±4.8mm)로 발을 만든다.
+     * mortonShare: 둘째 발가락이 더 긴 사람 비율(메타분석 40%). wrongToeShare: 그중 엄지발가락 끝을 찍는 비율(가정).
+     * sockMm: 양말 두께로 길이·너비가 늘어나는 양(자료 없음, 가정). paperLiftMm: 종이 먼 쪽 두 모서리가 뜬 높이.
+     * k1: 렌즈 방사 왜곡(휴대폰 보정 뒤 남는 양, 가정). focalRatio: 초점거리/긴 변(0.78 기본, 0.4 초광각).
+     * heelGapMm: 뒤꿈치가 벽에서 떨어진 최대 거리(사용자는 벽선 위를 찍음).
+     */
+    record Extras(boolean realFeet, double mortonShare, double wrongToeShare, double sockMm, double paperLiftMm,
+                  double k1, double focalRatio, double heelGapMm) {
+        static final Extras NONE = new Extras(false, 0, 0, 0, 0, 0, FOCAL_RATIO, 0);
+        Extras real() { return new Extras(true, mortonShare, wrongToeShare, sockMm, paperLiftMm, k1, focalRatio, heelGapMm); }
+        Extras morton(double share, double wrong) { return new Extras(realFeet, share, wrong, sockMm, paperLiftMm, k1, focalRatio, heelGapMm); }
+        Extras sock(double mm) { return new Extras(realFeet, mortonShare, wrongToeShare, mm, paperLiftMm, k1, focalRatio, heelGapMm); }
+        Extras lift(double mm) { return new Extras(realFeet, mortonShare, wrongToeShare, sockMm, mm, k1, focalRatio, heelGapMm); }
+        Extras lens(double k, double f) { return new Extras(realFeet, mortonShare, wrongToeShare, sockMm, paperLiftMm, k, f, heelGapMm); }
+        Extras heelGap(double mm) { return new Extras(realFeet, mortonShare, wrongToeShare, sockMm, paperLiftMm, k1, focalRatio, mm); }
+    }
+
     /** 한 사람의 정답과 두 발 사진의 점. */
     record Sample(double trueLongerLengthMm, double trueWidthMm, FootPoints left, FootPoints right, boolean outOfFrame) {}
 
@@ -40,16 +59,33 @@ final class SyntheticCapture {
     static final double FOCAL_RATIO = 0.78;        // 초점거리/긴 변(일반 휴대폰 기본 카메라, 26mm 환산 안팎)
 
     private final Random rnd;
+    private final Extras x;
 
     SyntheticCapture(long seed) {
+        this(seed, Extras.NONE);
+    }
+
+    SyntheticCapture(long seed, Extras extras) {
         this.rnd = new Random(seed);
+        this.x = extras;
     }
 
     Sample next(Condition c) {
-        double length = uniform(225, 295);
-        double ratio = uniform(0.35, 0.43);
+        double length, ratio;
+        if (x.realFeet()) {
+            boolean male = rnd.nextBoolean();
+            length = male ? 253 + rnd.nextGaussian() * 11.4 : 232 + rnd.nextGaussian() * 9.8;
+            double width = male ? 101 + (length - 253) * 0.25 + rnd.nextGaussian() * 4.5
+                                : 92 + (length - 232) * 0.25 + rnd.nextGaussian() * 4.2;
+            ratio = width / length;
+        } else {
+            length = uniform(225, 295);
+            ratio = uniform(0.35, 0.43);
+        }
         // 좌우 길이 차이: 대부분 2mm 안팎, 열 명 중 한 명은 4~10mm
-        double diff = rnd.nextDouble() < 0.1 ? Math.signum(rnd.nextGaussian()) * uniform(4, 10) : rnd.nextGaussian() * 2.0;
+        // 실제 발 분포에서는 4mm 넘게 차이 나는 사람이 약 19%(SATRA 2018) → 표준편차 3mm 정규분포(4mm 초과 18%).
+        double diff = x.realFeet() ? rnd.nextGaussian() * 3.0
+                : rnd.nextDouble() < 0.1 ? Math.signum(rnd.nextGaussian()) * uniform(4, 10) : rnd.nextGaussian() * 2.0;
         double leftLen = length + diff / 2, rightLen = length - diff / 2;
         double width = length * ratio;
         boolean[] out = {false};
@@ -64,12 +100,20 @@ final class SyntheticCapture {
         double hx = 105 + rnd.nextGaussian() * 8;
         double toeH = uniform(5, 12), ballH = uniform(10, 22);
         double by = len * uniform(0.69, 0.75);
+        // 양말: 실제 발보다 겉이 커진다. 정답(len, width)은 맨발 기준 그대로 둔다.
+        double sock = x.sockMm() > 0 ? uniform(0, x.sockMm()) : 0;
+        double gap = x.heelGapMm() > 0 ? uniform(0, x.heelGapMm()) : 0;   // 뒤꿈치가 벽에서 떨어짐
+        double toeLen = len + sock;
+        // 둘째 발가락이 더 긴 사람이 엄지 끝을 찍으면 그만큼 짧게 찍힌다.
+        if (rnd.nextDouble() < x.mortonShare() && rnd.nextDouble() < x.wrongToeShare()) toeLen -= uniform(1, 5);
+        double w = width + sock;
+        double lift = x.paperLiftMm() > 0 ? uniform(0, x.paperLiftMm()) : 0;
         double[][] scene = {
-                {0, 0, 0}, {210, 0, 0}, {210, 297, 0}, {0, 297, 0},
+                {0, 0, 0}, {210, 0, 0}, {210, 297, lift}, {0, 297, lift},
                 {hx, 0, 0},
-                along(hx, axis, 0, len, toeH),
-                along(hx, axis, -width / 2, by, ballH),
-                along(hx, axis, width / 2, by, ballH),
+                along(hx, axis, 0, gap + toeLen, toeH),
+                along(hx, axis, -w / 2, gap + by, ballH),
+                along(hx, axis, w / 2, gap + by, ballH),
         };
         // 어디를 끝점으로 보느냐(3D, mm): 뒤꿈치는 벽선을 따라, 발끝은 길이 방향, 볼은 폭 방향 흔들림.
         scene[4][0] += rnd.nextGaussian() * 2;
@@ -80,7 +124,7 @@ final class SyntheticCapture {
 
         int longSide = c.imageLongSide();
         int shortSide = longSide * 3 / 4;
-        double f = FOCAL_RATIO * longSide;
+        double f = x.focalRatio() * longSide;
         double h = uniform(c.heightMinMm(), c.heightMaxMm());
         double[] cam = {105 + rnd.nextGaussian() * c.offsetSdMm(), 148 + rnd.nextGaussian() * c.offsetSdMm(), h};
         // 종이 가운데를 겨누고, 손 떨림만큼 더 기울인다.
@@ -91,12 +135,20 @@ final class SyntheticCapture {
 
         List<ImagePoint> pts = new ArrayList<>();
         for (double[] p : scene) {
-            double[] uv = project(p, cam, rot, f, shortSide / 2.0, longSide / 2.0);
+            double[] uv = distort(project(p, cam, rot, f, shortSide / 2.0, longSide / 2.0), shortSide / 2.0, longSide / 2.0, longSide);
             double u = uv[0] + rnd.nextGaussian() * tapSdPx, v = uv[1] + rnd.nextGaussian() * tapSdPx;
             if (u < 0 || v < 0 || u > shortSide || v > longSide) out[0] = true;
             pts.add(new ImagePoint(Math.max(0, u), Math.max(0, v)));
         }
         return new FootPoints(pts.subList(0, 4), pts.get(4), pts.get(5), pts.get(6), pts.get(7));
+    }
+
+    /** 방사 왜곡: 화면 가운데에서 멀수록 r(1 + k1 r²) 만큼 밀린다(r 은 긴 변의 절반으로 나눈 거리). */
+    private double[] distort(double[] uv, double cx, double cy, int longSide) {
+        if (x.k1() == 0) return uv;
+        double nx = (uv[0] - cx) / (longSide / 2.0), ny = (uv[1] - cy) / (longSide / 2.0);
+        double s = 1 + x.k1() * (nx * nx + ny * ny);
+        return new double[]{cx + nx * s * longSide / 2.0, cy + ny * s * longSide / 2.0};
     }
 
     private static double[] along(double hx, double axis, double side, double forward, double z) {

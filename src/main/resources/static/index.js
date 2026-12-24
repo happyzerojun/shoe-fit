@@ -9,9 +9,18 @@ fetch('/api/me', {credentials: 'same-origin'}).then(async r => {
   } else {
     const opt = await fetch('/auth/options').then(o => o.json()).catch(() => ({ kakao: true }));
     let html = '';
-    if (opt.guest) html += '<a class="btn block" href="/guest/login">로그인 없이 체험하기</a>';
+    if (opt.guest) html += '<a class="btn block" href="/guest/login" data-guest>로그인 없이 체험하기</a>';
     if (opt.kakao) html += '<a class="btn block kakao" href="/oauth2/authorization/kakao">카카오로 시작하기</a>';
     if (opt.guest) note.textContent = '체험용 베타예요. 추천 10개를 모두 무료로 보여 드리고, 체험 기록은 잠시 뒤 자동으로 지워져요.';
     el.innerHTML = html || '<p class="muted">지금은 로그인할 수 없어요.</p>';
+    // 체험 계정을 만드는 몇 초 동안 화면이 그대로라 여러 번 누르게 된다. 눌렀다는 표시를 바로 보여 준다.
+    el.querySelector('[data-guest]')?.addEventListener('click', e => {
+      const a = e.currentTarget;
+      if (a.dataset.busy) { e.preventDefault(); return; }
+      a.dataset.busy = '1';
+      a.textContent = '체험 준비 중이에요…';
+      a.setAttribute('aria-disabled', 'true');
+      a.classList.add('busy');
+    });
   }
 });

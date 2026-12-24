@@ -142,7 +142,7 @@ async function api(path, opts = {}) {
 
 document.getElementById('submit').onclick = async () => {
   const btn = document.getElementById('submit');
-  btn.disabled = true; setError('');
+  btn.disabled = true; btn.textContent = '재는 중이에요…'; setError('');
   try {
     const csrf = await api('/api/csrf');
     const headers = { [csrf.headerName]: csrf.token };

@@ -103,6 +103,8 @@ public class GuestAccountService {
         String recommendations = "select r.id from Recommendation r where r.measurementId in (" + measurements + ")";
         List<String> photoKeys = em.createQuery("select p.storageKey from Photo p where p.memberId in :ids", String.class)
                 .setParameter("ids", memberIds).getResultList();
+        // 자로 잰 길이는 보정 자료로 남기되 누구 것인지는 끊는다(회원 번호를 0으로).
+        bulk("update RulerCheck x set x.memberId = 0 where x.memberId in :ids", memberIds);
         bulk("delete from FitFeedback x where x.recommendationId in (" + recommendations + ")", memberIds);
         bulk("delete from AffiliateClick x where x.recommendationId in (" + recommendations + ") or x.memberId in :ids", memberIds);
         bulk("delete from Recommendation x where x.measurementId in (" + measurements + ")", memberIds);
