@@ -17,7 +17,7 @@ public class ShoeModelController {
 
     @GetMapping
     public List<ShoeModelResponse> list() {
-        return shoeModelRepository.findAllByOrderByBrandAscNameAsc().stream()
+        return shoeModelRepository.findByActiveTrueOrderByBrandAscNameAsc().stream()
                 .map(ShoeModelResponse::from)
                 .toList();
     }

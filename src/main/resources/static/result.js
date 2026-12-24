@@ -59,8 +59,33 @@ function renderSummary(d) {
       <tr><td>볼 너비</td><td>${d.ballWidthMm} mm</td></tr>
     </table>
     ${compare ? `<p class="muted">1순위 기준 ${esc(compare)}</p>` : ''}
-    <p class="muted">집에서 찍은 사진이라 몇 mm 오차가 있을 수 있어요.${d.beta ? ' 지금은 베타라 10개 모델을 모두 무료로 보여 드려요.' : ''}</p>`;
+    <p class="muted">집에서 찍은 사진이라 몇 mm 오차가 있을 수 있어요.${d.beta ? ' 지금은 베타라 10개 모델을 모두 무료로 보여 드려요.' : ''}</p>
+    <details class="ruler">
+      <summary>자로 재 보셨나요? 적어 주시면 측정이 더 정확해져요</summary>
+      <p class="muted">벽에 뒤꿈치를 붙이고 가장 긴 발가락 끝까지 잰 길이(mm)를 적어 주세요. 더 긴 발 기준이에요.</p>
+      <div class="row">
+        <input id="rulerLength" type="number" inputmode="decimal" min="180" max="330" step="0.5" placeholder="예: 262">
+        <button type="button" class="btn secondary" id="rulerSave">보내기</button>
+      </div>
+      <p class="muted" id="rulerResult" aria-live="polite"></p>
+    </details>`;
   el.hidden = false;
+  document.getElementById('rulerSave').onclick = saveRuler;
+}
+
+async function saveRuler() {
+  const v = Number(document.getElementById('rulerLength').value);
+  const out = document.getElementById('rulerResult');
+  if (!(v >= 180 && v <= 330)) { out.textContent = '180~330mm 사이로 적어 주세요.'; return; }
+  try {
+    const r = await api(`/api/measurements/${encodeURIComponent(measurementId)}/ruler`, {
+      method: 'POST', headers: await csrfHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ rulerLengthMm: v }),
+    });
+    const d = r.differenceMm;
+    out.textContent = `고마워요. 사진 측정 ${r.photoLengthMm}mm, 자로 잰 길이 ${r.rulerLengthMm}mm로 ${Math.abs(d)}mm ${d > 0 ? '길게' : d < 0 ? '짧게' : ''} 나왔어요.`
+      + (Math.abs(d) >= 5 ? ' 차이가 크면 점을 다시 확인하고 한 번 더 재 보세요.' : '');
+  } catch (e) { out.textContent = e.message; }
 }
 
 async function feedback(btn) {

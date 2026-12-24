@@ -31,6 +31,7 @@ class BetaRecommendationApiTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired MemberService memberService;
+    @Autowired com.shoefit.measurement.RulerCheckRepository rulerRepo;
 
     RequestPostProcessor as(Long id) {
         return oauth2Login().attributes(a -> a.put("memberId", id));
@@ -64,6 +65,36 @@ class BetaRecommendationApiTest {
         assertThat(top.get("sizeBasis").asText()).startsWith("발 ").contains("러닝 여유 5mm").contains("→ " + top.get("sizeMm").asInt() + "mm");
         // 많이 달리지 않고 발바닥 모양도 모르면 템포화를 1순위로 두지 않는다.
         assertThat(top.get("category").asText()).isNotEqualTo("TEMPO");
+        // 추천 후보는 지금 쓰는 모델만(단종·옛 측정법·한국 미판매 제외).
+        for (JsonNode it : recs.get("items")) {
+            assertThat(it.get("name").asText()).isNotIn("Pegasus 41", "Cloudsurfer 7", "Invincible 3", "Gel-Cumulus 27", "Gel-Cumulus 28");
+        }
+
+        // 자로 잰 길이: 저장하고 사진 측정값과의 차이를 돌려준다. 다시 보내면 덮어쓴다.
+        JsonNode ruler = call(post("/api/measurements/" + id + "/ruler").with(as(me)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rulerLengthMm\":263}"));
+        assertThat(ruler.get("rulerLengthMm").asDouble()).isEqualTo(263.0);
+        assertThat(ruler.get("differenceMm").asDouble()).isBetween(-8.0, 8.0);
+        call(post("/api/measurements/" + id + "/ruler").with(as(me)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rulerLengthMm\":264.5}"));
+        assertThat(rulerRepo.findByMeasurementId(id)).get().extracting(r -> r.getRulerLengthMm().doubleValue()).isEqualTo(264.5);
+        // 범위 밖 값과 남의 측정은 막는다.
+        assertThat(mvc.perform(post("/api/measurements/" + id + "/ruler").with(as(me)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rulerLengthMm\":90}")).andReturn().getResponse().getStatus()).isEqualTo(422);
+        Long other = memberService.loginWithKakao("kakao-beta-other", "남").getId();
+        assertThat(mvc.perform(post("/api/measurements/" + id + "/ruler").with(as(other)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rulerLengthMm\":263}")).andReturn().getResponse().getStatus()).isEqualTo(404);
+    }
+
+    @Test
+    void 보정_요약은_관리자만_본다() throws Exception {
+        Long user = memberService.loginWithKakao("kakao-beta-user", "일반").getId();
+        assertThat(mvc.perform(get("/admin/calibration").with(as(user))).andReturn().getResponse().getStatus()).isEqualTo(403);
+        var res = mvc.perform(get("/admin/calibration").with(oauth2Login()
+                .authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN"))
+                .attributes(a -> a.put("memberId", user)))).andReturn().getResponse();
+        assertThat(res.getStatus()).isEqualTo(200);
+        assertThat(res.getContentAsString()).contains("rulerCount").contains("fitFeedback");
     }
 
     @Test

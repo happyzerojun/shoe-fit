@@ -41,6 +41,7 @@ class GuestLoginTest {
     @Autowired MemberRepository memberRepository;
     @Autowired FootMeasurementRepository measurementRepository;
     @Autowired GuestAccountService guestAccountService;
+    @Autowired com.shoefit.measurement.RulerCheckRepository rulerRepository;
     @Autowired EntityManager em;
     @Autowired TransactionTemplate tx;
 
@@ -112,6 +113,8 @@ class GuestLoginTest {
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asLong();
         mvc.perform(post("/api/payments").session(session).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"measurementId\":" + measurementId + "}")).andExpect(status().isOk());
+        mvc.perform(post("/api/measurements/" + measurementId + "/ruler").session(session).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rulerLengthMm\":263}")).andExpect(status().isOk());
 
         long guests = memberRepository.count();
         tx.executeWithoutResult(s -> em.createQuery("update Member m set m.createdAt = :t where m.kakaoId like 'guest-%'")
@@ -120,5 +123,8 @@ class GuestLoginTest {
         assertThat(guestAccountService.purgeExpired()).isEqualTo(1);
         assertThat(memberRepository.count()).isEqualTo(guests - 1);
         assertThat(measurementRepository.findById(measurementId)).isEmpty();
+        // 자로 잰 길이는 보정 자료로 남고, 누구 것인지는 끊긴다.
+        assertThat(rulerRepository.findByMeasurementId(measurementId)).get()
+                .satisfies(r -> assertThat(r.getMemberId()).isZero());
     }
 }

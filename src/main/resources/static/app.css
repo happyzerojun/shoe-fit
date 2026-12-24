@@ -139,3 +139,8 @@ select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1
 
 /* 경계에 걸린 두 번째 사이즈: 주 사이즈보다 작고 옅게 */
 .alt-size { font-size: 16px; font-weight: 600; color: var(--muted); }
+
+.btn.busy { opacity: .7; pointer-events: none; }
+.ruler summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 8px 0; }
+.ruler .row { display: flex; gap: 8px; align-items: center; }
+.ruler input { flex: 1; min-width: 0; height: 48px; }

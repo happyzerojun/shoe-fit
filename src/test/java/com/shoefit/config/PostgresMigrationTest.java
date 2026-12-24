@@ -49,9 +49,11 @@ class PostgresMigrationTest {
     void 마이그레이션이_끝까지_돌고_신발_목록이_들어간다() {
         Integer versions = jdbc.queryForObject(
                 "select count(*) from flyway_schema_history where success", Integer.class);
-        assertThat(versions).isEqualTo(4);
+        assertThat(versions).isEqualTo(5);
         Integer shoes = jdbc.queryForObject("select count(*) from shoe_model", Integer.class);
-        assertThat(shoes).isEqualTo(30);
+        assertThat(shoes).isEqualTo(54);
+        Integer active = jdbc.queryForObject("select count(*) from shoe_model where active", Integer.class);
+        assertThat(active).isEqualTo(28);
     }
 
     @Test
