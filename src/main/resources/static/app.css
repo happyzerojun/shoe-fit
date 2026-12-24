@@ -113,3 +113,26 @@ select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1
   body { background: #e4e4e7; }
   .app { margin: 24px auto 0; min-height: calc(100vh - 24px); border-radius: 28px 28px 0 0; overflow: clip; box-shadow: 0 8px 24px rgba(11,11,15,.08); }
 }
+
+.install-guide { --ig-acc: var(--accent); --ig-bg: #edf2fa; --ig-card: var(--card); --ig-fg: var(--fg); --ig-sub: var(--muted); --ig-line: var(--line); }
+
+/* 홈 화면에 추가하는 법 안내 창 (install-guide.js) */
+.install-guide { box-sizing: border-box; width: min(420px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 24px); overflow: auto; padding: 20px; border: 1px solid var(--ig-line); border-radius: 20px; background: var(--ig-card); color: var(--ig-fg); text-align: left; word-break: keep-all; }
+.install-guide::backdrop { background: rgba(20, 20, 20, .5); }
+.install-guide .ig-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.install-guide h2 { flex: 1; min-width: 0; margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; }
+.install-guide button { font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; border-radius: 12px; border: 1px solid var(--ig-line); background: transparent; color: var(--ig-fg); padding: 6px 8px; }
+.install-guide button:focus-visible { outline: 2px solid var(--ig-acc); outline-offset: 2px; }
+.install-guide .ig-close { flex: none; border: 0; color: var(--ig-sub); padding: 0 8px; }
+.install-guide .ig-seg { display: flex; gap: 8px; margin: 10px 0; }
+.install-guide .ig-seg button { flex: 1 1 0; min-width: 0; font-size: 15px; line-height: 1.25; }
+.install-guide .ig-small { margin: 6px 0 12px; }
+.install-guide .ig-small button { font-size: 14px; }
+.install-guide .ig-seg button[aria-pressed="true"] { background: var(--ig-acc); border-color: var(--ig-acc); color: #fff; }
+.install-guide .ig-video { display: block; width: 100%; height: auto; max-height: 56dvh; aspect-ratio: 4 / 5; object-fit: contain; border-radius: 14px; background: var(--ig-bg); }
+.install-guide [hidden] { display: none; }
+.install-guide p { margin: 12px 0 0; font-size: 14px; line-height: 1.55; color: var(--ig-sub); }
+.install-guide .ig-label { color: var(--ig-fg); font-weight: 600; }
+.install-guide .ig-alert, .install-guide .ig-note { padding: 12px 14px; border-radius: 12px; background: var(--ig-bg); color: var(--ig-fg); }
+.install-guide .ig-steps { margin: 0; padding: 0 0 0 22px; font-size: 15px; line-height: 1.6; }
+.install-guide .ig-steps li { margin: 2px 0; padding: 0; }
