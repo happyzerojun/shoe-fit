@@ -20,22 +20,31 @@ public class FootMeasurer {
 
     /**
      * 시차 보정값(mm). 발끝·볼이 바닥보다 떠 있어 바로 위에서 찍어도 조금 크게 재진다.
-     * 지금 값은 3D 카메라 시뮬레이션 추정치(길이 약 +2, 너비 약 +3.5)라서 임시다.
+     * 지금 값은 합성 측정 시험(AccuracySimulationTest) 추정치라서 임시다.
      * 실사용자 착화 후기(fit_feedback: 작다/맞다/크다)가 쌓이면 그 평균으로 다시 맞춘다.
      */
     private final double lengthCorrectionMm;
     private final double widthCorrectionMm;
 
-    public FootMeasurer(@Value("${shoefit.measure.length-correction-mm:-2.0}") double lengthCorrectionMm,
-                        @Value("${shoefit.measure.width-correction-mm:-3.5}") double widthCorrectionMm) {
+    private final double maxEdgeRatio;
+
+    public FootMeasurer(double lengthCorrectionMm, double widthCorrectionMm) {
+        this(lengthCorrectionMm, widthCorrectionMm, MAX_EDGE_RATIO);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public FootMeasurer(@Value("${shoefit.measure.length-correction-mm:-2.25}") double lengthCorrectionMm,
+                        @Value("${shoefit.measure.width-correction-mm:-5.0}") double widthCorrectionMm,
+                        @Value("${shoefit.measure.max-edge-ratio:1.2}") double maxEdgeRatio) {
         this.lengthCorrectionMm = lengthCorrectionMm;
         this.widthCorrectionMm = widthCorrectionMm;
+        this.maxEdgeRatio = maxEdgeRatio;
     }
 
     public FootSize measure(FootPoints p) {
         double[][] corners = toArray(p.paperCorners());
         checkConvex(corners);
-        checkStraightDown(corners);
+        checkStraightDown(corners, maxEdgeRatio);
         try {
             return compute(corners, p);
         } catch (IllegalArgumentException e) {
@@ -86,14 +95,15 @@ public class FootMeasurer {
     /**
      * 비스듬히 찍으면 바닥보다 높은 곳(발끝 8mm, 볼 18mm 안팎)이 시차 때문에 멀리 밀려 보여 발이 커진다.
      * 3D 카메라 시뮬레이션: 45cm 높이에서 30° 기울이면 길이 +7mm(한 치수 이상). 종이 마주보는 변의
-     * 화면상 길이 비율로 기울기를 추정해, 약 8° 넘게 기울면 다시 찍게 한다.
+     * 화면상 길이 비율로 기울기를 추정해, 많이 기울면 다시 찍게 한다.
+     * 1.12 는 가까이(약 50cm) 찍은 사진의 19%를 막았지만 정확도는 그대로여서(합성 시험) 운영값은 1.2 로 둔다.
      */
     static final double MAX_EDGE_RATIO = 1.12;
 
-    private static void checkStraightDown(double[][] c) {
+    private static void checkStraightDown(double[][] c, double maxEdgeRatio) {
         double r1 = ratio(len(c[0], c[1]), len(c[2], c[3]));
         double r2 = ratio(len(c[1], c[2]), len(c[3], c[0]));
-        if (Math.max(r1, r2) > MAX_EDGE_RATIO) {
+        if (Math.max(r1, r2) > maxEdgeRatio) {
             throw new BusinessException("TOO_TILTED",
                     "사진이 비스듬해요. 휴대폰을 종이 바로 위에서 바닥과 나란하게 들고 다시 찍어 주세요.");
         }

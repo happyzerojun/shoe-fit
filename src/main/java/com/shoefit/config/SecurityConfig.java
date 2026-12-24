@@ -38,7 +38,7 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/actuator/health", "/api/shoe-models/**", "/error").permitAll()
+                .requestMatchers("/actuator/health", "/api/ping", "/api/shoe-models/**", "/error").permitAll()
                 // 구매 링크는 본인 추천만 연다(남의 추천 엿보기·클릭 부풀리기 방지).
                 .requestMatchers("/r/**").authenticated()
                 .requestMatchers("/admin/**").hasRole("ADMIN")

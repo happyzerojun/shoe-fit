@@ -136,3 +136,6 @@ select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1
 .install-guide .ig-alert, .install-guide .ig-note { padding: 12px 14px; border-radius: 12px; background: var(--ig-bg); color: var(--ig-fg); }
 .install-guide .ig-steps { margin: 0; padding: 0 0 0 22px; font-size: 15px; line-height: 1.6; }
 .install-guide .ig-steps li { margin: 2px 0; padding: 0; }
+
+/* 경계에 걸린 두 번째 사이즈: 주 사이즈보다 작고 옅게 */
+.alt-size { font-size: 16px; font-weight: 600; color: var(--muted); }

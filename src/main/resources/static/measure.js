@@ -77,7 +77,7 @@ function setMeasured(id) {
   link.hidden = !id;
   document.getElementById('submit').hidden = !!id;
 }
-document.getElementById('survey')?.addEventListener('input', () => setMeasured(null));
+document.getElementById('survey')?.addEventListener('input', () => { setMeasured(null); updateSubmit(); });
 
 function redraw(foot) {
   const ctx = foot.canvas.getContext('2d');
@@ -111,9 +111,17 @@ function showLoupe(foot, p) {
   ctx.beginPath(); ctx.moveTo(60, 50); ctx.lineTo(60, 70); ctx.moveTo(50, 60); ctx.lineTo(70, 60); ctx.stroke();
 }
 
+// 평소 사이즈는 비교 기준이라 꼭 받는다(예전에는 260이 미리 들어 있어 안 바꾸면 "재측정 권장"이 잘못 떴다).
+function usualSizeOk() {
+  const v = Number(document.getElementById('usualSize').value);
+  return Number.isInteger(v) && v >= 200 && v <= 320;
+}
+
 function updateSubmit() {
-  document.getElementById('submit').disabled =
-    !Object.values(feet).every(f => f.blob && f.points.length === STEPS.length);
+  const photosDone = Object.values(feet).every(f => f.blob && f.points.length === STEPS.length);
+  const btn = document.getElementById('submit');
+  btn.disabled = !photosDone || !usualSizeOk();
+  btn.textContent = photosDone && !usualSizeOk() ? '평소 사이즈를 적어 주세요' : '측정하기';
 }
 
 function setError(msg) { document.getElementById('error').textContent = msg; }

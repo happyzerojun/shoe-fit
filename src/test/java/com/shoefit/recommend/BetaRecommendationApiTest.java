@@ -1,0 +1,79 @@
+package com.shoefit.recommend;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.shoefit.measurement.FootMeasurerTest;
+import com.shoefit.member.MemberService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+
+/** 베타 기간(shoefit.beta.all-free=true)에는 결제 없이 10개를 모두 보여 주고, 사이즈 근거를 함께 싣는다. */
+@SpringBootTest(properties = "shoefit.beta.all-free=true")
+@AutoConfigureMockMvc
+class BetaRecommendationApiTest {
+
+    static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10, 'J', 'F', 'I', 'F', 0, 1};
+
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
+    @Autowired MemberService memberService;
+
+    RequestPostProcessor as(Long id) {
+        return oauth2Login().attributes(a -> a.put("memberId", id));
+    }
+
+    JsonNode call(org.springframework.test.web.servlet.RequestBuilder rb) throws Exception {
+        return json.readTree(mvc.perform(rb).andReturn().getResponse().getContentAsString());
+    }
+
+    @Test
+    void 베타에서는_결제_없이_10개와_근거가_보인다() throws Exception {
+        Long me = memberService.loginWithKakao("kakao-beta-me", "나").getId();
+        String[] keys = new String[2];
+        for (int i = 0; i < 2; i++) {
+            keys[i] = call(multipart("/api/photos").file(new MockMultipartFile("file", "f.jpg", "image/jpeg", JPEG))
+                    .with(as(me)).with(csrf())).get("photoKey").asText();
+        }
+        Map<String, Object> req = Map.of("leftPhotoKey", keys[0], "rightPhotoKey", keys[1],
+                "left", FootMeasurerTest.footOnPaper(262, 100, 0), "right", FootMeasurerTest.footOnPaper(264, 101, 0),
+                "archType", "UNKNOWN", "survey", Map.of("shoeType", "RUNNING", "usualSize", 265, "discomforts", List.of(), "weeklyKm", "0-10"));
+        long id = call(post("/api/measurements").with(as(me)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(req))).get("id").asLong();
+
+        JsonNode recs = call(get("/api/measurements/" + id + "/recommendations").with(as(me)));
+        assertThat(recs.get("beta").asBoolean()).isTrue();
+        assertThat(recs.get("items").size()).isEqualTo(10);
+        assertThat(recs.get("lockedCount").asInt()).isZero();
+        assertThat(recs.get("usualSize").asInt()).isEqualTo(265);
+        assertThat(recs.get("footLengthMm").asDouble()).isBetween(255.0, 265.0);
+        JsonNode top = recs.get("items").get(0);
+        assertThat(top.get("sizeBasis").asText()).startsWith("발 ").contains("러닝 여유 5mm").contains("→ " + top.get("sizeMm").asInt() + "mm");
+        // 많이 달리지 않고 발바닥 모양도 모르면 템포화를 1순위로 두지 않는다.
+        assertThat(top.get("category").asText()).isNotEqualTo("TEMPO");
+    }
+
+    @Test
+    void 첫_화면이_서버가_깼는지_확인할_수_있다() throws Exception {
+        var res = mvc.perform(get("/api/ping").header("Origin", "https://happyzerojun.github.io")).andReturn().getResponse();
+        assertThat(res.getStatus()).isEqualTo(200);
+        assertThat(res.getContentAsString()).contains("\"ok\":true");
+        assertThat(res.getHeader("Access-Control-Allow-Origin")).isEqualTo("https://happyzerojun.github.io");
+
+        var other = mvc.perform(get("/api/ping").header("Origin", "https://evil.example")).andReturn().getResponse();
+        assertThat(other.getHeader("Access-Control-Allow-Origin")).isNull();
+    }
+}

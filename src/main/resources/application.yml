@@ -52,6 +52,15 @@ shoefit:
     # 회원당 하루 업로드 수(측정 1번에 2장). 디스크 남은 공간이 이보다 적으면 업로드를 거절(503).
     max-per-day: ${PHOTO_MAX_PER_DAY:20}
     min-free-mb: ${PHOTO_MIN_FREE_MB:200}
+  measure:
+    # 사진 점 → mm 보정과 "비스듬함" 기준. 합성 측정 시험(AccuracySimulationTest)으로 정했다(조정용·확인용 분리).
+    # 실제 발 정답이 아니라 합성 장면 기준이라, 착화 후기(작아요/딱 맞아요/커요)가 쌓이면 다시 맞춘다.
+    length-correction-mm: ${MEASURE_LENGTH_CORRECTION_MM:-2.25}
+    width-correction-mm: ${MEASURE_WIDTH_CORRECTION_MM:-5.0}
+    max-edge-ratio: ${MEASURE_MAX_EDGE_RATIO:1.2}
+  beta:
+    # 베타 기간에는 추천 10개를 모두 무료로 보여 준다(결제 버튼 숨김). 정식 출시 때 false.
+    all-free: ${BETA_ALL_FREE:true}
   measurement:
     # 회원당 최근 24시간 측정 수.
     max-per-day: ${MEASUREMENT_MAX_PER_DAY:20}

@@ -57,4 +57,26 @@ class FitCalculatorTest {
                 - FitCalculator.score(plain, model("Cloudsurfer 7")).score();
         assertThat(wideToebox).isPositive();
     }
+
+    @Test
+    void 경계에_가까우면_옆_사이즈를_함께_준다() {
+        // 261 + 5 = 266 → 270, 아래 경계(265)에서 1mm 위 → 265 도 함께
+        assertThat(FitCalculator.altSizeFor(261, ShoeType.RUNNING, 0, 2.0)).isEqualTo(265);
+        // 264 + 5 = 269 → 270, 위 경계(270)까지 1mm → 275 도 함께
+        assertThat(FitCalculator.altSizeFor(264, ShoeType.RUNNING, 0, 2.0)).isEqualTo(275);
+        // 262.5 + 5 = 267.5 → 가운데라 한 사이즈만
+        assertThat(FitCalculator.altSizeFor(262.5, ShoeType.RUNNING, 0, 2.0)).isNull();
+        assertThat(FitCalculator.sizeBasis(263, ShoeType.RUNNING, -3)).isEqualTo("발 263mm + 러닝 여유 5mm + 작게 나오는 모델 3mm → 275mm");
+    }
+
+    @Test
+    void 발바닥_모양을_모르고_많이_안_달리면_템포화를_1순위로_두지_않는다() {
+        for (int len = 240; len <= 290; len += 5) {
+            for (double ratio : new double[]{0.36, 0.38, 0.40, 0.42}) {
+                FitInput in = new FitInput(len, len * ratio, ArchType.UNKNOWN, ShoeType.RUNNING, len + 5, List.of(), "0-10");
+                FitCalculator.Scored top = FitCalculator.rank(in, shoeModels.findAll()).get(0);
+                assertThat(top.model().getCategory()).as(len + "mm, 발볼 비율 " + ratio).isNotEqualTo(ShoeModel.Category.TEMPO);
+            }
+        }
+    }
 }
