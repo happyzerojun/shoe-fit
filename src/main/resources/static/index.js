@@ -11,7 +11,7 @@ fetch('/api/me', {credentials: 'same-origin'}).then(async r => {
     let html = '';
     if (opt.guest) html += '<a class="btn block" href="/guest/login">로그인 없이 체험하기</a>';
     if (opt.kakao) html += '<a class="btn block kakao" href="/oauth2/authorization/kakao">카카오로 시작하기</a>';
-    if (opt.guest) note.textContent = '체험용 데모예요. 결제는 테스트라 돈이 나가지 않고, 서버가 쉬면 기록이 지워져요.';
+    if (opt.guest) note.textContent = '체험용 베타예요. 추천 10개를 모두 무료로 보여 드리고, 체험 기록은 잠시 뒤 자동으로 지워져요.';
     el.innerHTML = html || '<p class="muted">지금은 로그인할 수 없어요.</p>';
   }
 });

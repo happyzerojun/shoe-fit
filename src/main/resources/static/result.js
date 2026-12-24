@@ -17,11 +17,14 @@ async function csrfHeaders(extra = {}) {
 
 async function load() {
   const data = await api(`/api/measurements/${encodeURIComponent(measurementId)}/recommendations`);
+  renderSummary(data);
   document.getElementById('items').innerHTML = data.items.map(item => `
     <div class="card">
       <span class="rank">${item.rank}순위${CATEGORY[item.category] ? ' · ' + CATEGORY[item.category] : ''}</span>
       <p class="step">${esc(item.brand)} ${esc(item.name)}</p>
-      <p class="size">${item.sizeMm}mm${item.wide ? ' 와이드(2E)' : ''}</p>
+      <p class="size">${item.sizeMm}mm${item.wide ? ' 와이드(2E)' : ''}${item.altSizeMm ? `<span class="alt-size"> 또는 ${item.altSizeMm}mm</span>` : ''}</p>
+      ${item.altSizeMm ? `<p class="muted">사이즈 경계에 걸려 있어요. 매장에서 두 사이즈를 다 신어 보세요.</p>` : ''}
+      <p class="muted">${esc(item.sizeBasis || '')}</p>
       <p class="muted">${esc(item.reason)}</p>
       <a class="btn block secondary" href="${item.buyUrl}" target="_blank" rel="noopener">최저가 찾기</a>
       <p class="muted">사서 신어 보셨나요?</p>
@@ -35,6 +38,29 @@ async function load() {
   const pw = document.getElementById('paywall');
   pw.hidden = data.paid || data.lockedCount === 0;
   document.getElementById('locked').textContent = data.lockedCount;
+}
+
+// 결과 위에 "무엇을 재서 이렇게 골랐는지"를 먼저 보여 준다.
+function renderSummary(d) {
+  const el = document.getElementById('summary');
+  if (!el || !d.footLengthMm) return;
+  const top = d.items[0];
+  let compare = '';
+  if (d.usualSize && top) {
+    const gap = top.sizeMm - d.usualSize;
+    compare = gap === 0 ? `평소 신는 ${d.usualSize}mm와 같아요.`
+      : `평소 신는 ${d.usualSize}mm보다 ${Math.abs(gap)}mm ${gap > 0 ? '커요' : '작아요'}.`
+        + (Math.abs(gap) >= 10 ? ' 차이가 크면 점을 다시 확인하고 한 번 더 재 보세요.' : '');
+  }
+  el.innerHTML = `
+    <p class="step">측정 결과</p>
+    <table class="result">
+      <tr><td>발 길이(더 긴 발)</td><td>${d.footLengthMm} mm</td></tr>
+      <tr><td>볼 너비</td><td>${d.ballWidthMm} mm</td></tr>
+    </table>
+    ${compare ? `<p class="muted">1순위 기준 ${esc(compare)}</p>` : ''}
+    <p class="muted">집에서 찍은 사진이라 몇 mm 오차가 있을 수 있어요.${d.beta ? ' 지금은 베타라 10개 모델을 모두 무료로 보여 드려요.' : ''}</p>`;
+  el.hidden = false;
 }
 
 async function feedback(btn) {

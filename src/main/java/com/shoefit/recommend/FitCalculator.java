@@ -26,6 +26,9 @@ public final class FitCalculator {
     static final double NORMAL_OVER_MM = 7.0;
     static final double TIGHT_MARGIN_MM = 6.0;     // 보통보다 이만큼 더 넓으면 와이드 권장
     static final double DEFAULT_TOEBOX_MM = 73.0;
+    /** 경계에서 이 거리(mm) 안이면 두 사이즈를 보여 준다. 합성 측정 시험(AccuracySimulationTest)으로 정했다. */
+    public static final double BOUNDARY_MARGIN_MM = 2.0;
+    static final double TEMPO_PENALTY = 2.5;
 
     private FitCalculator() {}
 
@@ -42,9 +45,54 @@ public final class FitCalculator {
     }
 
     static int sizeFor(FitInput in, ShoeModel m) {
-        double target = in.footLengthMm() + (in.shoeType() == ShoeType.RUNNING ? RUNNING_ALLOWANCE_MM : 0)
-                - m.getLengthBiasMm();
-        int size = (int) (Math.ceil(target / 5.0) * 5);
+        return sizeFor(in.footLengthMm(), in.shoeType(), m.getLengthBiasMm());
+    }
+
+    /** 발 길이 + 러닝 여유 − 모델 길이 차이를 5mm 단위로 올림. 측정·추천·정확도 시험이 같은 규칙을 쓴다. */
+    public static int sizeFor(double footLengthMm, ShoeType type, int lengthBiasMm) {
+        int size = (int) (Math.ceil(target(footLengthMm, type, lengthBiasMm) / 5.0) * 5);
+        return clamp(size);
+    }
+
+    /**
+     * 측정값이 사이즈 경계에서 marginMm 안이면 옆 사이즈도 함께 보여 준다(집에서 찍은 사진은 몇 mm 오차가 있다).
+     * 경계 바로 위면 한 치수 작은 쪽, 경계 바로 아래(올림 직전)면 한 치수 큰 쪽. 아니면 null.
+     */
+    public static Integer altSizeFor(double footLengthMm, ShoeType type, int lengthBiasMm, double marginMm) {
+        double t = target(footLengthMm, type, lengthBiasMm);
+        int size = (int) (Math.ceil(t / 5.0) * 5);
+        double aboveLower = t - (size - 5);
+        double belowUpper = size - t;
+        Integer alt = null;
+        if (aboveLower < marginMm) alt = size - 5;
+        else if (belowUpper < marginMm) alt = size + 5;
+        if (alt == null) return null;
+        int a = clamp(alt);
+        return a == clamp(size) ? null : a;
+    }
+
+    static Integer altSizeFor(FitInput in, ShoeModel m) {
+        return altSizeFor(in.footLengthMm(), in.shoeType(), m.getLengthBiasMm(), BOUNDARY_MARGIN_MM);
+    }
+
+    /** 사이즈를 고른 계산을 사람이 읽을 문장으로. 예: "발 263mm + 러닝 여유 5mm + 작게 나오는 모델 3mm → 270mm" */
+    public static String sizeBasis(double footLengthMm, ShoeType type, int lengthBiasMm) {
+        StringBuilder sb = new StringBuilder("발 ").append(fmt(footLengthMm)).append("mm");
+        if (type == ShoeType.RUNNING) sb.append(" + 러닝 여유 ").append(RUNNING_ALLOWANCE_MM).append("mm");
+        if (lengthBiasMm < 0) sb.append(" + 작게 나오는 모델 ").append(-lengthBiasMm).append("mm");
+        if (lengthBiasMm > 0) sb.append(" − 크게 나오는 모델 ").append(lengthBiasMm).append("mm");
+        return sb.append(" → ").append(sizeFor(footLengthMm, type, lengthBiasMm)).append("mm").toString();
+    }
+
+    private static String fmt(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(Math.round(v * 10) / 10.0);
+    }
+
+    private static double target(double footLengthMm, ShoeType type, int lengthBiasMm) {
+        return footLengthMm + (type == ShoeType.RUNNING ? RUNNING_ALLOWANCE_MM : 0) - lengthBiasMm;
+    }
+
+    private static int clamp(int size) {
         return Math.max(220, Math.min(310, size));
     }
 
@@ -86,6 +134,9 @@ public final class FitCalculator {
         if (in.archType() == ArchType.LOW && c == ShoeModel.Category.STABILITY) { score += 2.0; why.add("평발에 맞는 안정화"); }
         if (in.archType() == ArchType.HIGH && c == ShoeModel.Category.CUSHION) { score += 1.5; why.add("높은 아치에 맞는 쿠션화"); }
         if (in.archType() == ArchType.NORMAL && c == ShoeModel.Category.DAILY) { score += 1.0; why.add("데일리 러닝용"); }
+        // 발바닥 모양을 모르면 무난한 데일리화를 먼저. 많이 달리지 않으면 템포화는 뒤로(첫 러닝화로 권하기 어려움).
+        if (in.archType() == ArchType.UNKNOWN && c == ShoeModel.Category.DAILY) { score += 1.0; why.add("처음 신기 무난한 데일리 러닝용"); }
+        if (c == ShoeModel.Category.TEMPO && !in.trainsALot()) { score -= TEMPO_PENALTY; }
 
         // 4) 길이 표기 차이 안내
         if (m.getLengthBiasMm() < 0) why.add("작게 나와 " + size + "mm 권장");
