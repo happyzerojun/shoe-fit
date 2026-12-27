@@ -29,6 +29,9 @@ public final class FitCalculator {
     /** 경계에서 이 거리(mm) 안이면 두 사이즈를 보여 준다. 합성 측정 시험(AccuracySimulationTest)으로 정했다. */
     public static final double BOUNDARY_MARGIN_MM = 2.0;
     static final double TEMPO_PENALTY = 2.5;
+    /** 한국 공식몰 판매를 확인하지 못한 모델(UNKNOWN)은 뒤로. 재고 정리 중(CLEARANCE)은 조금만. 살 수 없는 신발을 1순위로 권하지 않기 위해. */
+    static final double KR_UNKNOWN_PENALTY = 1.5;
+    static final double KR_CLEARANCE_PENALTY = 0.5;
 
     private FitCalculator() {}
 
@@ -137,6 +140,8 @@ public final class FitCalculator {
         // 발바닥 모양을 모르면 무난한 데일리화를 먼저. 많이 달리지 않으면 템포화는 뒤로(첫 러닝화로 권하기 어려움).
         if (in.archType() == ArchType.UNKNOWN && c == ShoeModel.Category.DAILY) { score += 1.0; why.add("처음 신기 무난한 데일리 러닝용"); }
         if (c == ShoeModel.Category.TEMPO && !in.trainsALot()) { score -= TEMPO_PENALTY; }
+        if (m.getKrStatus() == ShoeModel.KrStatus.UNKNOWN) score -= KR_UNKNOWN_PENALTY;
+        else if (m.getKrStatus() == ShoeModel.KrStatus.CLEARANCE) score -= KR_CLEARANCE_PENALTY;
 
         // 4) 길이 표기 차이 안내
         if (m.getLengthBiasMm() < 0) why.add("작게 나와 " + size + "mm 권장");

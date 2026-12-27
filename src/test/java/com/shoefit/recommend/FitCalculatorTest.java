@@ -79,4 +79,18 @@ class FitCalculatorTest {
             }
         }
     }
+
+    @Test
+    void 처음_신는_사람에게는_한국_공식몰에서_파는_모델을_1순위로_권한다() {
+        var models = shoeModels.findByActiveTrue();
+        for (double len : new double[]{235, 245, 255, 259, 265, 275, 285}) {
+            for (double ratio : new double[]{0.36, 0.38, 0.40}) {
+                var in = new FitInput(len, len * ratio, ArchType.UNKNOWN, ShoeType.RUNNING, (int) (Math.ceil((len + 5) / 5) * 5), List.of(), "0-10");
+                var top = FitCalculator.rank(in, models).get(0);
+                assertThat(top.model().getKrStatus()).as(len + "mm, 발볼 비율 " + ratio + " → " + top.model().getName())
+                        .isIn(ShoeModel.KrStatus.ON_SALE, ShoeModel.KrStatus.CLEARANCE);
+                System.out.println("TOP " + len + " " + ratio + " " + top.model().getBrand() + " " + top.model().getName() + " " + top.model().getKrStatus());
+            }
+        }
+    }
 }
