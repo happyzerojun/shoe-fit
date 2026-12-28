@@ -1,4 +1,8 @@
 // 첫 화면: 로그인 상태에 따라 버튼을 바꾼다. CSP(script-src 'self') 때문에 HTML 안 인라인 스크립트 대신 파일로 둔다.
+// 들어온 곳(예: ?from=insta). 날짜별 합계를 세는 데만 쓰고, 누구인지는 보내지 않는다.
+const from = encodeURIComponent((new URLSearchParams(location.search).get('from') || '').slice(0, 20));
+fetch(`/api/ping?visit=true&from=${from}`, { cache: 'no-store' }).catch(() => {});
+
 fetch('/api/me', {credentials: 'same-origin'}).then(async r => {
   const el = document.getElementById('auth');
   const note = document.getElementById('authNote');
@@ -9,7 +13,7 @@ fetch('/api/me', {credentials: 'same-origin'}).then(async r => {
   } else {
     const opt = await fetch('/auth/options').then(o => o.json()).catch(() => ({ kakao: true }));
     let html = '';
-    if (opt.guest) html += '<a class="btn block" href="/guest/login" data-guest>로그인 없이 체험하기</a>';
+    if (opt.guest) html += `<a class="btn block" href="/guest/login${from ? '?from=' + from : ''}" data-guest>로그인 없이 체험하기</a>`;
     if (opt.kakao) html += '<a class="btn block kakao" href="/oauth2/authorization/kakao">카카오로 시작하기</a>';
     if (opt.guest) note.textContent = '체험용 베타예요. 추천 10개를 모두 무료로 보여 드리고, 체험 기록은 잠시 뒤 자동으로 지워져요.';
     el.innerHTML = html || '<p class="muted">지금은 로그인할 수 없어요.</p>';
