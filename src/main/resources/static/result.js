@@ -26,7 +26,7 @@ async function load() {
       ${item.altSizeMm ? `<p class="muted">사이즈 경계에 걸려 있어요. 매장에서 두 사이즈를 다 신어 보세요.</p>` : ''}
       <p class="muted">${esc(item.sizeBasis || '')}</p>
       <p class="muted">${esc(item.reason)}</p>
-      <a class="btn block secondary" href="${item.buyUrl}" target="_blank" rel="noopener">최저가 찾기</a>
+      <a class="btn block secondary" href="${item.buyUrl}" target="_blank" rel="noopener">구매처 보기</a>
       <p class="muted">사서 신어 보셨나요?</p>
       <div class="fb">
         <button class="btn secondary" data-fb="${item.id}" data-v="TOO_SMALL">작아요</button>

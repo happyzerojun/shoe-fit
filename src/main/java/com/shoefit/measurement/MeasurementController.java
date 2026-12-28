@@ -1,6 +1,8 @@
 package com.shoefit.measurement;
 
 import com.shoefit.common.LoginMember;
+import com.shoefit.funnel.FunnelCounts;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,11 +16,15 @@ import java.util.List;
 public class MeasurementController {
 
     private final MeasurementService measurementService;
+    private final FunnelCounts funnelCounts;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public MeasurementResponse create(@LoginMember Long memberId, @Valid @RequestBody MeasurementRequest request) {
-        return measurementService.create(memberId, request);
+    public MeasurementResponse create(@LoginMember Long memberId, @Valid @RequestBody MeasurementRequest request,
+                                      HttpServletRequest http) {
+        MeasurementResponse saved = measurementService.create(memberId, request);
+        funnelCounts.once(http.getSession(false), FunnelCounts.Step.RESULT);   // 저장이 끝난 뒤에만 센다
+        return saved;
     }
 
     @GetMapping("/{id}")

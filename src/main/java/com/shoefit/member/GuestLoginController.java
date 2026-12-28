@@ -1,5 +1,6 @@
 package com.shoefit.member;
 
+import com.shoefit.funnel.FunnelCounts;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,6 +13,7 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
@@ -31,12 +33,14 @@ public class GuestLoginController {
     private final GuestAccountService guestAccountService;
     private final boolean enabled;
     private final boolean kakaoConfigured;
+    private final FunnelCounts funnelCounts;
     private final HttpSessionSecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
 
-    public GuestLoginController(GuestAccountService guestAccountService,
+    public GuestLoginController(GuestAccountService guestAccountService, FunnelCounts funnelCounts,
                                 @Value("${shoefit.guest-login.enabled:false}") boolean enabled,
                                 @Value("${spring.security.oauth2.client.registration.kakao.client-id:local-dev}") String kakaoClientId) {
         this.guestAccountService = guestAccountService;
+        this.funnelCounts = funnelCounts;
         this.enabled = enabled;
         this.kakaoConfigured = !kakaoClientId.isBlank() && !"local-dev".equals(kakaoClientId);
     }
@@ -48,7 +52,7 @@ public class GuestLoginController {
     }
 
     @GetMapping("/guest/login")
-    public void login(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    public void login(@RequestParam(required = false) String from, HttpServletRequest request, HttpServletResponse response) throws IOException {
         if (!enabled) {
             response.sendError(HttpStatus.NOT_FOUND.value());
             return;
@@ -69,6 +73,7 @@ public class GuestLoginController {
         request.getSession(true);
         request.changeSessionId(); // 세션 고정 공격 방지
         contextRepository.saveContext(context, request, response);
+        funnelCounts.start(request.getSession(), from);
         response.sendRedirect("/measure.html");
     }
 }
