@@ -51,13 +51,17 @@ public class AffiliateController {
     @Value("${shoefit.affiliate.url-template:https://www.coupang.com/np/search?q={query}}")
     private String urlTemplate;
 
+    /** 베타 동안에는 10개를 모두 보여 주므로 구매 링크도 모두 연다. 안 그러면 2~10순위 버튼이 404 로 막힌다. */
+    @Value("${shoefit.beta.all-free:false}")
+    private boolean betaAllFree;
+
     @GetMapping("/r/{recommendationId}")
     public ResponseEntity<Void> go(@LoginMember Long memberId, @PathVariable Long recommendationId, HttpServletRequest http) {
         Recommendation rec = recommendationRepository.findById(recommendationId).orElse(null);
         // 없는 추천, 남의 추천, 결제 전 유료 추천을 모두 같은 404 로 돌려 존재 여부가 새지 않게 한다.
         if (rec == null
                 || measurementRepository.findByIdAndMemberId(rec.getMeasurementId(), memberId).isEmpty()
-                || (rec.getTier() == Tier.PAID && !paid(rec.getMeasurementId()))) {
+                || (rec.getTier() == Tier.PAID && !betaAllFree && !paid(rec.getMeasurementId()))) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
         ShoeModel model = shoeModelRepository.findById(rec.getShoeModelId()).orElseThrow();
